@@ -6,7 +6,7 @@
     <title>Night Sky — Interactive Star Map Studio</title>
     <meta
       name="description"
-      content="Generate an astronomically accurate circular star map poster for any location, date, and time — with interactive map selection and high-res A4 PDF/PNG export."
+      content="Generate an astronomically accurate circular star map poster for any location, date, and time (past or future) — with IAU precession, planets, Moon phase, Milky Way, interactive map, and vector A3/A4 PDF export."
     />
     <meta name="author" content="Rareș Olteanu" />
 
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Night Sky — Star Map Poster Studio" />
     <meta
       property="og:description"
-      content="Generate an astronomically accurate night sky poster for any location, date, and time."
+      content="Astronomically accurate night sky poster generator for any coordinates and date — live computed, zero APIs."
     />
     <meta
       property="og:url"
@@ -25,11 +25,11 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/avatar@2x.png" />
 
-    <!-- Typography (shared with portfolio) -->
+    <!-- Typography (Inter + JetBrains Mono + Cormorant Garamond gallery serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
@@ -53,7 +53,7 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="./nightsky.css?v=3" />
+    <link rel="stylesheet" href="./nightsky.css?v=4" />
   </head>
 
   <body>
@@ -93,7 +93,7 @@
             type="button"
             class="icon-btn"
             id="export-png-header"
-            title="Download 300 DPI A4 PNG"
+            title="Download 300 DPI PNG"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -107,7 +107,7 @@
             type="button"
             class="icon-btn icon-btn--accent"
             id="export-pdf-header"
-            title="Download Vector A4 PDF"
+            title="Download Vector PDF"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -144,13 +144,13 @@
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
               <path d="M19 3v4M21 5h-4" />
             </svg>
-            <span>5,044 Bright Stars · 88 IAU Constellations</span>
+            <span>Live Ephemeris · IAU Precession · 5,044 Stars &amp; Solar System</span>
           </div>
           <h1 class="ns-title">Night Sky Studio</h1>
           <p class="ns-lead">
-            Pick any coordinates on the map and any moment in time to render the
-            exact sky overhead — live-previewed at true aspect ratio and
-            exportable as a vector PDF or 300 DPI print (A3 default).
+            Computed live in your browser for any coordinates and any date —
+            centuries past or future — with true axial precession, Milky Way,
+            planets, Moon phase, and gallery-grade vector PDF exports.
           </p>
         </div>
 
@@ -184,11 +184,11 @@
               </form>
 
               <div class="preset-row" aria-label="Quick city presets">
-                <button type="button" class="preset-chip is-active" data-lat="44.4268" data-lng="26.1025" data-name="Bucharest, Romania">Bucharest</button>
-                <button type="button" class="preset-chip" data-lat="51.5074" data-lng="-0.1278" data-name="London, UK">London</button>
-                <button type="button" class="preset-chip" data-lat="48.8566" data-lng="2.3522" data-name="Paris, France">Paris</button>
-                <button type="button" class="preset-chip" data-lat="40.7128" data-lng="-74.0060" data-name="New York, USA">New York</button>
-                <button type="button" class="preset-chip" data-lat="35.6762" data-lng="139.6503" data-name="Tokyo, Japan">Tokyo</button>
+                <button type="button" class="preset-chip is-active" data-lat="44.4268" data-lng="26.1025" data-tz="2" data-name="Bucharest, Romania">Bucharest</button>
+                <button type="button" class="preset-chip" data-lat="51.5074" data-lng="-0.1278" data-tz="0" data-name="London, UK">London</button>
+                <button type="button" class="preset-chip" data-lat="48.8566" data-lng="2.3522" data-tz="1" data-name="Paris, France">Paris</button>
+                <button type="button" class="preset-chip" data-lat="40.7128" data-lng="-74.0060" data-tz="-5" data-name="New York, USA">New York</button>
+                <button type="button" class="preset-chip" data-lat="35.6762" data-lng="139.6503" data-tz="9" data-name="Tokyo, Japan">Tokyo</button>
               </div>
 
               <div id="map" class="map-box" aria-label="Interactive location picker map"></div>
@@ -205,21 +205,25 @@
               </div>
             </section>
 
-            <!-- 02 Date & Time -->
+            <!-- 02 Date, Time & Timezone -->
             <section class="control-card">
               <div class="card-head">
-                <span class="step-label">02 / Date &amp; Time</span>
-                <button type="button" class="mini-action" id="now-btn">Set Tonight</button>
+                <span class="step-label">02 / Moment in Time</span>
+                <button type="button" class="mini-action" id="now-btn">Live Now</button>
               </div>
 
-              <div class="coords-grid">
+              <div class="time-grid-3">
                 <div class="field">
-                  <label for="date-input">Date</label>
-                  <input type="date" id="date-input" value="2026-12-11" />
+                  <label for="date-input">Date (Past or Future)</label>
+                  <input type="date" id="date-input" min="1000-01-01" max="3000-12-31" value="2023-10-15" />
                 </div>
                 <div class="field">
                   <label for="time-input">Local Time</label>
                   <input type="time" id="time-input" value="22:00" />
+                </div>
+                <div class="field">
+                  <label for="tz-select">Timezone</label>
+                  <select id="tz-select" aria-label="UTC Timezone Offset"></select>
                 </div>
               </div>
 
@@ -242,7 +246,7 @@
             <!-- 03 Poster Styling -->
             <section class="control-card">
               <div class="card-head">
-                <span class="step-label">03 / Poster Design</span>
+                <span class="step-label">03 / Gallery Design</span>
                 <button type="button" class="mini-action" id="reset-default-btn" title="Restore default poster">Reset Default</button>
               </div>
 
@@ -277,8 +281,8 @@
               </div>
 
               <div class="field mt-14">
-                <label>Theme</label>
-                <div class="theme-picker" role="radiogroup" aria-label="Poster color theme">
+                <label>Palette</label>
+                <div class="theme-picker theme-picker--4" role="radiogroup" aria-label="Poster color theme">
                   <button type="button" class="poster-theme-btn is-active" data-poster-theme="obsidian" role="radio" aria-checked="true">
                     <span class="pt-swatch pt-swatch--obsidian"></span>
                     <span>Obsidian</span>
@@ -287,9 +291,25 @@
                     <span class="pt-swatch pt-swatch--midnight"></span>
                     <span>Midnight</span>
                   </button>
+                  <button type="button" class="poster-theme-btn" data-poster-theme="cosmos" role="radio" aria-checked="false">
+                    <span class="pt-swatch pt-swatch--cosmos"></span>
+                    <span>Cosmos</span>
+                  </button>
                   <button type="button" class="poster-theme-btn" data-poster-theme="light" role="radio" aria-checked="false">
                     <span class="pt-swatch pt-swatch--light"></span>
-                    <span>Editorial Light</span>
+                    <span>Gallery</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field mt-14">
+                <label>Typography</label>
+                <div class="font-picker" role="radiogroup" aria-label="Poster font style">
+                  <button type="button" class="font-btn is-active" data-font="sans" role="radio" aria-checked="true">
+                    Modern Sans
+                  </button>
+                  <button type="button" class="font-btn font-btn--serif" data-font="serif" role="radio" aria-checked="false">
+                    Classic Serif
                   </button>
                 </div>
               </div>
@@ -320,16 +340,24 @@ TOGETHER</textarea>
                   <span>Constellations</span>
                 </label>
                 <label class="toggle-chip">
+                  <input type="checkbox" id="opt-mw" checked />
+                  <span>Milky Way</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-planets" checked />
+                  <span>Moon &amp; Planets</span>
+                </label>
+                <label class="toggle-chip">
                   <input type="checkbox" id="opt-labels" />
-                  <span>Star Names</span>
+                  <span>Constellation Names</span>
                 </label>
                 <label class="toggle-chip">
                   <input type="checkbox" id="opt-grid" />
                   <span>Celestial Grid</span>
                 </label>
                 <label class="toggle-chip">
-                  <input type="checkbox" id="opt-cardinals" checked />
-                  <span>N · E · S · W</span>
+                  <input type="checkbox" id="opt-bezel" checked />
+                  <span>Compass Bezel</span>
                 </label>
                 <label class="toggle-chip">
                   <input type="checkbox" id="opt-border" checked />
@@ -348,7 +376,7 @@ TOGETHER</textarea>
             <div class="preview-stage">
               <div class="preview-meta-pill" id="size-readout">
                 <span class="live-dot"></span>
-                <span>Live Preview</span>
+                <span>Live Ephemeris</span>
                 <span class="dot-sep">·</span>
                 <span id="format-badge">A3 · 297 × 420 mm · 3508 × 4961 px</span>
               </div>
@@ -367,7 +395,9 @@ TOGETHER</textarea>
                 <span class="dot-sep">·</span>
                 <span id="telemetry-lst">LST —</span>
                 <span class="dot-sep">·</span>
-                <span id="telemetry-coords">44.4268° N, 26.1025° E</span>
+                <span id="telemetry-moon">Moon —</span>
+                <span class="dot-sep">·</span>
+                <span id="telemetry-sky">Sky —</span>
               </div>
 
               <div class="export-row">
@@ -396,7 +426,7 @@ TOGETHER</textarea>
 
     <footer class="ns-footer">
       <div class="ns-container footer-inner">
-        <span>Yale Bright Star Catalog · Stereographic Horizon Projection</span>
+        <span>Yale Bright Star Catalog · IAU 1976 Precession · Live Meeus Ephemeris (100% Client-Side)</span>
         <div class="footer-links">
           <a href="../index.html">Links</a>
           <span aria-hidden="true">·</span>
@@ -407,12 +437,11 @@ TOGETHER</textarea>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Leaflet Map & jsPDF Vector Export -->
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       crossorigin=""
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="./nightsky.js?v=3"></script>
+    <script src="./nightsky.js?v=4"></script>
   </body>
 </html>

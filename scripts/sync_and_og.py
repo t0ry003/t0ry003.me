@@ -527,9 +527,9 @@ def build_nightsky_og_html(profile: dict) -> str:
     loc = html.escape(ns.get("locationLabel", "PITEȘTI, ROMANIA"))
     lat = float(ns.get("lat", 44.8565))
     lng = float(ns.get("lng", 24.8692))
-    date_s = ns.get("date", "2023-10-15")
+    date_s = ns.get("date", "2022-10-15")
     time_s = ns.get("time", "22:00")
-    tz = int(ns.get("tz", 2))
+    tz = int(ns.get("tz", 3))
 
     # Compute a real miniature circular star map SVG from sky-catalog.json!
     svg_parts = [

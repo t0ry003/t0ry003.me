@@ -244,7 +244,7 @@
               </form>
 
               <div class="preset-row" aria-label="Quick city presets">
-                <button type="button" class="preset-chip preset-chip--ours is-active" id="ours-preset-btn" data-lat="44.8565" data-lng="24.8692" data-tz="2" data-name="Pitești, Romania">
+                <button type="button" class="preset-chip preset-chip--ours" id="ours-preset-btn" data-lat="44.8565" data-lng="24.8692" data-tz="3" data-name="Pitești, Romania">
                   <svg class="heart-mini" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                   </svg>
@@ -281,7 +281,7 @@
               <div class="time-grid-3">
                 <div class="field">
                   <label for="date-input">Date (Past or Future)</label>
-                  <input type="date" id="date-input" min="1000-01-01" max="3000-12-31" value="2023-10-15" />
+                  <input type="date" id="date-input" min="1000-01-01" max="3000-12-31" value="2022-10-15" />
                 </div>
                 <div class="field">
                   <label for="time-input">Local Time</label>
@@ -354,7 +354,7 @@
               <div class="field mt-14">
                 <label>Palette</label>
                 <div class="theme-picker theme-picker--4" role="radiogroup" aria-label="Poster color theme">
-                  <button type="button" class="poster-theme-btn is-active" data-poster-theme="obsidian" role="radio" aria-checked="true">
+                  <button type="button" class="poster-theme-btn" data-poster-theme="obsidian" role="radio" aria-checked="false">
                     <span class="pt-swatch pt-swatch--obsidian"></span>
                     <span>Obsidian</span>
                   </button>
@@ -362,7 +362,7 @@
                     <span class="pt-swatch pt-swatch--midnight"></span>
                     <span>Midnight</span>
                   </button>
-                  <button type="button" class="poster-theme-btn" data-poster-theme="cosmos" role="radio" aria-checked="false">
+                  <button type="button" class="poster-theme-btn is-active" data-poster-theme="cosmos" role="radio" aria-checked="true">
                     <span class="pt-swatch pt-swatch--cosmos"></span>
                     <span>Cosmos</span>
                   </button>
@@ -390,9 +390,8 @@
                 <textarea
                   id="poster-title-input"
                   rows="2"
-                  placeholder="THE DAY WE GOT TOGETHER"
-                >THE DAY WE GOT
-TOGETHER</textarea>
+                  placeholder="THE NIGHT SKY"
+                >THE NIGHT SKY</textarea>
               </div>
 
               <div class="field mt-12">
@@ -513,6 +512,6 @@ TOGETHER</textarea>
       crossorigin=""
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="./nightsky.js?v=5"></script>
+    <script src="./nightsky.js?v=6"></script>
   </body>
 </html>

@@ -189,9 +189,10 @@
     "locationLabel": "PITEȘTI, ROMANIA",
     "lat": 44.8565,
     "lng": 24.8692,
-    "date": "2023-10-15",
+    "tz": 3,
+    "date": "2022-10-15",
     "time": "22:00",
     "size": "a3",
-    "theme": "obsidian"
+    "theme": "cosmos"
   }
 }

@@ -239,22 +239,59 @@
     tzSelect.appendChild(opt);
   }
 
-  let defaults = {
+  function getNowMoment() {
+    const d = new Date();
+    return {
+      date:
+        d.getFullYear() +
+        "-" +
+        String(d.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(d.getDate()).padStart(2, "0"),
+      time:
+        String(d.getHours()).padStart(2, "0") +
+        ":" +
+        String(d.getMinutes()).padStart(2, "0"),
+      tz: Math.round(-d.getTimezoneOffset() / 60),
+    };
+  }
+
+  function normalizeRomanianUpper(str) {
+    return String(str || "")
+      .replace(/ş/g, "ș")
+      .replace(/ţ/g, "ț")
+      .replace(/Ş/g, "Ș")
+      .replace(/Ţ/g, "Ț")
+      .toLocaleUpperCase("ro-RO");
+  }
+
+  let oursPreset = {
     lat: 44.8565,
     lng: 24.8692,
-    tz: 2,
-    date: "2023-10-15",
+    tz: 3,
+    date: "2022-10-15",
     time: "22:00",
     size: "a3",
-    theme: "obsidian",
+    theme: "cosmos",
     font: "sans",
     title: "THE DAY WE GOT\nTOGETHER",
     locationLabel: "PITEȘTI, ROMANIA",
   };
 
+  const nowInit = getNowMoment();
   let catalog = null;
+  let userPickedLocation = false;
   let state = {
-    ...defaults,
+    lat: oursPreset.lat,
+    lng: oursPreset.lng,
+    tz: nowInit.tz,
+    date: nowInit.date,
+    time: nowInit.time,
+    size: "a3",
+    theme: "cosmos",
+    font: "sans",
+    title: "THE NIGHT SKY",
+    locationLabel: oursPreset.locationLabel,
     showLines: true,
     showMw: true,
     showPlanets: true,
@@ -303,9 +340,9 @@
   }
 
   function parseDateParts(dateStr, timeStr) {
-    const [y, m, d] = (dateStr || "2023-10-15").split("-").map(Number);
+    const [y, m, d] = (dateStr || "2022-10-15").split("-").map(Number);
     const [hh, mm] = (timeStr || "22:00").split(":").map(Number);
-    return { y: y || 2023, m: m || 1, d: d || 1, hh: hh || 0, mm: mm || 0 };
+    return { y: y || 2022, m: m || 1, d: d || 1, hh: hh || 0, mm: mm || 0 };
   }
 
   /* Exact Julian Date from date, local time, and chosen UTC offset (valid 1000–3000 AD) */
@@ -979,7 +1016,7 @@
     targetCtx.textBaseline = "middle";
 
     rawLines.forEach((line, idx) => {
-      targetCtx.fillText(line.toUpperCase(), cx, g.titleY + idx * titleLineH);
+      targetCtx.fillText(normalizeRomanianUpper(line), cx, g.titleY + idx * titleLineH);
     });
 
     const afterTitleY =
@@ -1012,7 +1049,7 @@
     if (state.locationLabel && state.locationLabel.trim()) {
       targetCtx.fillStyle = pal.title;
       targetCtx.font = "500 " + Math.round(W * g.locScale) + 'px "JetBrains Mono", monospace';
-      targetCtx.fillText(state.locationLabel.trim().toUpperCase(), cx, metaY);
+      targetCtx.fillText(normalizeRomanianUpper(state.locationLabel.trim()), cx, metaY);
       metaY += g.lineStep;
     }
 
@@ -1072,238 +1109,333 @@
   }
 
   /* ========================================================================
-     5. Export: Pure Vector PDF at Exact Physical Size (A3 Default!)
+     5. Export: Pure Vector PDF at Exact Physical Size (Full Unicode / Romanian TTF)
      ======================================================================== */
-  function exportVectorPDF() {
+  const pdfFontCache = Object.create(null);
+  let isExportingPdf = false;
+
+  function arrayBufferToBase64(buf) {
+    const bytes = new Uint8Array(buf);
+    const chunks = [];
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)));
+    }
+    return btoa(chunks.join(""));
+  }
+
+  async function loadPdfFontBase64(fileName) {
+    if (pdfFontCache[fileName]) return pdfFontCache[fileName];
+    const res = await fetch("./fonts/" + fileName, { cache: "force-cache" });
+    if (!res.ok) throw new Error("Failed to load font " + fileName);
+    const b64 = arrayBufferToBase64(await res.arrayBuffer());
+    pdfFontCache[fileName] = b64;
+    return b64;
+  }
+
+  async function registerPdfFonts(doc, fontSpecs) {
+    const loaded = await Promise.all(
+      fontSpecs.map(async (spec) => ({
+        ...spec,
+        b64: await loadPdfFontBase64(spec.file),
+      }))
+    );
+    loaded.forEach((f) => {
+      doc.addFileToVFS(f.file, f.b64);
+      doc.addFont(f.file, f.alias, "normal");
+    });
+  }
+
+  async function exportVectorPDF() {
     if (!catalog || !window.jspdf || !window.jspdf.jsPDF) {
       showToast("PDF library not loaded yet");
       return;
     }
+    if (isExportingPdf) return;
+    isExportingPdf = true;
 
     const fmt = POSTER_SIZES[state.size] || POSTER_SIZES.a3;
-    const W = fmt.mmW;
-    const H = fmt.mmH;
-    const g = getLayoutGeometry(W, H, state.size);
-
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({
-      orientation: H >= W ? "portrait" : "landscape",
-      unit: "mm",
-      format: [W, H],
-      compress: true,
-    });
-
-    const pal = POSTER_THEMES[state.theme] || POSTER_THEMES.obsidian;
-    const jd = computeJD(state.date, state.time, state.tz);
-    const lstDeg = computeLST(jd, state.lng);
-    const P = buildPrecessionMatrix(jd);
-    const solar = computeSolarSystem(jd);
-    const latRad = state.lat * DEG;
-    const sinLat = Math.sin(latRad);
-    const cosLat = Math.cos(latRad);
-
-    doc.setFillColor(...pal.bgRgb);
-    doc.rect(0, 0, W, H, "F");
-
-    if (state.showBorder) {
-      doc.setDrawColor(...pal.borderRgb);
-      doc.setLineWidth(W * 0.0028);
-      doc.rect(g.framePad, g.framePad, W - g.framePad * 2, H - g.framePad * 2, "S");
-
-      const innerPad = g.framePad + W * 0.01;
-      doc.setDrawColor(...pal.borderMutedRgb);
-      doc.setLineWidth(W * 0.001);
-      doc.rect(innerPad, innerPad, W - innerPad * 2, H - innerPad * 2, "S");
-    }
-
-    const { cx, cy, R } = g;
-
-    doc.setFillColor(...pal.circleRgb);
-    doc.circle(cx, cy, R, "F");
-
-    if (state.showGrid) {
-      doc.setDrawColor(...pal.gridRgb);
-      doc.setLineWidth(W * 0.0009);
-      for (let dec = -60; dec <= 60; dec += 30) {
-        let prev = null;
-        for (let ra = 0; ra <= 360; ra += 6) {
-          const pt = projectSkyPoint(ra, dec, lstDeg, sinLat, cosLat);
-          if (prev) {
-            const c = clipSegmentToDisk(prev.nx, prev.ny, pt.nx, pt.ny);
-            if (c) doc.line(cx + c[0] * R, cy + c[1] * R, cx + c[2] * R, cy + c[3] * R);
-          }
-          prev = pt;
-        }
-      }
-      for (let ra = 0; ra < 360; ra += 30) {
-        let prev = null;
-        for (let dec = -80; dec <= 80; dec += 6) {
-          const pt = projectSkyPoint(ra, dec, lstDeg, sinLat, cosLat);
-          if (prev) {
-            const c = clipSegmentToDisk(prev.nx, prev.ny, pt.nx, pt.ny);
-            if (c) doc.line(cx + c[0] * R, cy + c[1] * R, cx + c[2] * R, cy + c[3] * R);
-          }
-          prev = pt;
-        }
-      }
-    }
-
-    if (state.showLines) {
-      doc.setDrawColor(...pal.lineRgb);
-      doc.setLineWidth(R * 0.003);
-      for (let i = 0; i < catalog.lines.length; i++) {
-        const seg = catalog.lines[i];
-        let prev = null;
-        for (let j = 0; j < seg.length; j++) {
-          const pr = precessJ2000(seg[j][0], seg[j][1], P);
-          const p = projectSkyPoint(pr.ra, pr.dec, lstDeg, sinLat, cosLat);
-          if (prev) {
-            const c = clipSegmentToDisk(prev.nx, prev.ny, p.nx, p.ny);
-            if (c) doc.line(cx + c[0] * R, cy + c[1] * R, cx + c[2] * R, cy + c[3] * R);
-          }
-          prev = p;
-        }
-      }
-    }
-
-    for (let i = 0; i < catalog.stars.length; i++) {
-      const s = catalog.stars[i];
-      const pr = precessJ2000(s[0], s[1], P);
-      const pt = projectSkyPoint(pr.ra, pr.dec, lstDeg, sinLat, cosLat);
-      if (pt.alt < 0 || pt.r > 1) continue;
-      const rad = starRadiusNorm(s[2]) * R;
-      const rgb = pal.useStarColor ? bvToColor(s[3] || 0).rgb : pal.starRgb;
-      doc.setFillColor(...rgb);
-      doc.circle(cx + pt.nx * R, cy + pt.ny * R, rad, "F");
-    }
-
-    if (state.showPlanets) {
-      solar.planets.forEach((pl) => {
-        const pt = projectSkyPoint(pl.ra, pl.dec, lstDeg, sinLat, cosLat);
-        if (pt.alt < 0 || pt.r > 0.98) return;
-        const px = cx + pt.nx * R;
-        const py = cy + pt.ny * R;
-        const pr = R * 0.0075 * pl.size;
-        doc.setFillColor(...pal.planetRgb);
-        doc.setDrawColor(...pal.planetRgb);
-        doc.setLineWidth(W * 0.001);
-        doc.circle(px, py, pr, "F");
-        doc.circle(px, py, pr * 2, "S");
-        doc.setFont("courier", "bold");
-        doc.setFontSize(R * 0.06);
-        doc.setTextColor(...pal.planetRgb);
-        doc.text(pl.name.toUpperCase(), px + pr * 2.6, py + 0.8);
-      });
-
-      const mPt = projectSkyPoint(solar.moon.ra, solar.moon.dec, lstDeg, sinLat, cosLat);
-      if (mPt.alt >= 0 && mPt.r <= 0.97) {
-        const mx = cx + mPt.nx * R;
-        const my = cy + mPt.ny * R;
-        const mr = R * 0.017;
-        doc.setFillColor(...pal.moonRgb);
-        doc.circle(mx, my, mr, "F");
-        doc.setFont("courier", "bold");
-        doc.setFontSize(R * 0.06);
-        doc.setTextColor(...pal.moonRgb);
-        doc.text("MOON", mx + mr * 1.6, my + 0.8);
-      }
-    }
-
-    if (state.showLabels) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(R * 0.068);
-      doc.setTextColor(...pal.labelRgb);
-      for (let i = 0; i < catalog.labels.length; i++) {
-        const lb = catalog.labels[i];
-        const pr = precessJ2000(lb[1], lb[2], P);
-        const pt = projectSkyPoint(pr.ra, pr.dec, lstDeg, sinLat, cosLat);
-        if (pt.alt > 6 * DEG && pt.r < 0.91) {
-          doc.text(lb[0].toUpperCase(), cx + pt.nx * R, cy + pt.ny * R, { align: "center" });
-        }
-      }
-    }
-
-    /* Horizon Ring & Bezel */
-    doc.setDrawColor(...pal.borderRgb);
-    doc.setLineWidth(W * 0.0027);
-    doc.circle(cx, cy, R, "S");
-
-    if (state.showBezel) {
-      doc.setDrawColor(...pal.borderMutedRgb);
-      doc.setLineWidth(W * 0.001);
-      doc.circle(cx, cy, R + W * 0.011, "S");
-
-      for (let deg = 0; deg < 360; deg += 15) {
-        const rad = deg * DEG;
-        const isCardinal = deg % 90 === 0;
-        const tLen = isCardinal ? W * 0.013 : W * 0.007;
-        doc.setLineWidth(isCardinal ? W * 0.0016 : W * 0.0009);
-        doc.line(
-          cx + Math.sin(rad) * R,
-          cy - Math.cos(rad) * R,
-          cx + Math.sin(rad) * (R + tLen),
-          cy - Math.cos(rad) * (R + tLen)
-        );
-      }
-
-      doc.setFont("courier", "bold");
-      doc.setFontSize(W * 0.036);
-      doc.setTextColor(...pal.cardinalRgb);
-      const off = R + W * 0.031;
-      doc.text("N", cx, cy - off + 1, { align: "center" });
-      doc.text("S", cx, cy + off + 1, { align: "center" });
-      doc.text("E", cx - off, cy + 1, { align: "center" });
-      doc.text("W", cx + off, cy + 1, { align: "center" });
-    }
-
-    const rawLines = (state.title || "")
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-
     const isSerif = state.font === "serif";
-    const titlePt = W * g.titleScale * (isSerif ? 2.6 : 2.4);
-    const titleStepMm = W * g.titleScale * 1.16;
-    doc.setFont(isSerif ? "times" : "helvetica", "normal");
-    doc.setFontSize(titlePt);
-    doc.setTextColor(...pal.titleRgb);
+    const neededFonts = [
+      {
+        file: isSerif ? "CormorantGaramond-Medium.ttf" : "Inter-Light.ttf",
+        alias: isSerif ? "CormorantMed" : "InterLight",
+      },
+      { file: "JetBrainsMono-Medium.ttf", alias: "JBMonoMed" },
+      { file: "JetBrainsMono-Regular.ttf", alias: "JBMono" },
+    ];
+    if (state.showLabels) {
+      neededFonts.push({ file: "Inter-Medium.ttf", alias: "InterMed" });
+    }
 
-    rawLines.forEach((line, idx) => {
-      doc.text(line.toUpperCase(), cx, g.titleY + idx * titleStepMm, { align: "center" });
-    });
+    const uncached = neededFonts.some((f) => !pdfFontCache[f.file]);
+    if (uncached) showToast("Preparing Unicode fonts for PDF…");
 
-    const dividerY = g.titleY + Math.max(1, rawLines.length) * titleStepMm + g.divGap;
-    doc.setDrawColor(...pal.borderMutedRgb);
-    doc.setLineWidth(W * 0.0012);
-    doc.line(cx - W * 0.075, dividerY, cx - W * 0.012, dividerY);
-    doc.line(cx + W * 0.012, dividerY, cx + W * 0.075, dividerY);
-    doc.setFillColor(...pal.borderRgb);
-    doc.circle(cx, dividerY, W * 0.004, "F");
+    try {
+      const W = fmt.mmW;
+      const H = fmt.mmH;
+      const g = getLayoutGeometry(W, H, state.size);
 
-    let metaY = dividerY + g.metaGap;
-    if (state.locationLabel && state.locationLabel.trim()) {
-      doc.setFont("courier", "bold");
-      doc.setFontSize(W * g.locScale * 2.55);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: H >= W ? "portrait" : "landscape",
+        unit: "mm",
+        format: [W, H],
+        compress: true,
+      });
+
+      let hasUnicodeFonts = false;
+      try {
+        await registerPdfFonts(doc, neededFonts);
+        hasUnicodeFonts = true;
+      } catch (fontErr) {
+        console.warn("[nightsky] Falling back to standard PDF fonts:", fontErr);
+      }
+
+      const fontTitle = hasUnicodeFonts
+        ? isSerif
+          ? "CormorantMed"
+          : "InterLight"
+        : isSerif
+        ? "times"
+        : "helvetica";
+      const fontMonoMed = hasUnicodeFonts ? "JBMonoMed" : "courier";
+      const fontMonoReg = hasUnicodeFonts ? "JBMono" : "courier";
+      const fontLabels = hasUnicodeFonts && state.showLabels ? "InterMed" : "helvetica";
+
+      const pal = POSTER_THEMES[state.theme] || POSTER_THEMES.cosmos;
+      const jd = computeJD(state.date, state.time, state.tz);
+      const lstDeg = computeLST(jd, state.lng);
+      const P = buildPrecessionMatrix(jd);
+      const solar = computeSolarSystem(jd);
+      const latRad = state.lat * DEG;
+      const sinLat = Math.sin(latRad);
+      const cosLat = Math.cos(latRad);
+
+      doc.setFillColor(...pal.bgRgb);
+      doc.rect(0, 0, W, H, "F");
+
+      if (state.showBorder) {
+        doc.setDrawColor(...pal.borderRgb);
+        doc.setLineWidth(W * 0.0028);
+        doc.rect(g.framePad, g.framePad, W - g.framePad * 2, H - g.framePad * 2, "S");
+
+        const innerPad = g.framePad + W * 0.01;
+        doc.setDrawColor(...pal.borderMutedRgb);
+        doc.setLineWidth(W * 0.001);
+        doc.rect(innerPad, innerPad, W - innerPad * 2, H - innerPad * 2, "S");
+      }
+
+      const { cx, cy, R } = g;
+
+      doc.setFillColor(...pal.circleRgb);
+      doc.circle(cx, cy, R, "F");
+
+      if (state.showGrid) {
+        doc.setDrawColor(...pal.gridRgb);
+        doc.setLineWidth(W * 0.0009);
+        for (let dec = -60; dec <= 60; dec += 30) {
+          let prev = null;
+          for (let ra = 0; ra <= 360; ra += 6) {
+            const pt = projectSkyPoint(ra, dec, lstDeg, sinLat, cosLat);
+            if (prev) {
+              const c = clipSegmentToDisk(prev.nx, prev.ny, pt.nx, pt.ny);
+              if (c) doc.line(cx + c[0] * R, cy + c[1] * R, cx + c[2] * R, cy + c[3] * R);
+            }
+            prev = pt;
+          }
+        }
+        for (let ra = 0; ra < 360; ra += 30) {
+          let prev = null;
+          for (let dec = -80; dec <= 80; dec += 6) {
+            const pt = projectSkyPoint(ra, dec, lstDeg, sinLat, cosLat);
+            if (prev) {
+              const c = clipSegmentToDisk(prev.nx, prev.ny, pt.nx, pt.ny);
+              if (c) doc.line(cx + c[0] * R, cy + c[1] * R, cx + c[2] * R, cy + c[3] * R);
+            }
+            prev = pt;
+          }
+        }
+      }
+
+      if (state.showLines) {
+        doc.setDrawColor(...pal.lineRgb);
+        doc.setLineWidth(R * 0.003);
+        for (let i = 0; i < catalog.lines.length; i++) {
+          const seg = catalog.lines[i];
+          let prev = null;
+          for (let j = 0; j < seg.length; j++) {
+            const pr = precessJ2000(seg[j][0], seg[j][1], P);
+            const p = projectSkyPoint(pr.ra, pr.dec, lstDeg, sinLat, cosLat);
+            if (prev) {
+              const c = clipSegmentToDisk(prev.nx, prev.ny, p.nx, p.ny);
+              if (c) doc.line(cx + c[0] * R, cy + c[1] * R, cx + c[2] * R, cy + c[3] * R);
+            }
+            prev = p;
+          }
+        }
+      }
+
+      for (let i = 0; i < catalog.stars.length; i++) {
+        const s = catalog.stars[i];
+        const pr = precessJ2000(s[0], s[1], P);
+        const pt = projectSkyPoint(pr.ra, pr.dec, lstDeg, sinLat, cosLat);
+        if (pt.alt < 0 || pt.r > 1) continue;
+        const rad = starRadiusNorm(s[2]) * R;
+        const rgb = pal.useStarColor ? bvToColor(s[3] || 0).rgb : pal.starRgb;
+        doc.setFillColor(...rgb);
+        doc.circle(cx + pt.nx * R, cy + pt.ny * R, rad, "F");
+      }
+
+      if (state.showPlanets) {
+        solar.planets.forEach((pl) => {
+          const pt = projectSkyPoint(pl.ra, pl.dec, lstDeg, sinLat, cosLat);
+          if (pt.alt < 0 || pt.r > 0.98) return;
+          const px = cx + pt.nx * R;
+          const py = cy + pt.ny * R;
+          const pr = R * 0.0075 * pl.size;
+          doc.setFillColor(...pal.planetRgb);
+          doc.setDrawColor(...pal.planetRgb);
+          doc.setLineWidth(W * 0.001);
+          doc.circle(px, py, pr, "F");
+          doc.circle(px, py, pr * 2, "S");
+          doc.setFont(fontMonoMed, "normal");
+          doc.setFontSize(R * 0.06);
+          doc.setTextColor(...pal.planetRgb);
+          doc.text(pl.name.toUpperCase(), px + pr * 2.6, py + 0.8);
+        });
+
+        const mPt = projectSkyPoint(solar.moon.ra, solar.moon.dec, lstDeg, sinLat, cosLat);
+        if (mPt.alt >= 0 && mPt.r <= 0.97) {
+          const mx = cx + mPt.nx * R;
+          const my = cy + mPt.ny * R;
+          const mr = R * 0.017;
+          doc.setFillColor(...pal.moonRgb);
+          doc.circle(mx, my, mr, "F");
+          doc.setFont(fontMonoMed, "normal");
+          doc.setFontSize(R * 0.06);
+          doc.setTextColor(...pal.moonRgb);
+          doc.text("MOON", mx + mr * 1.6, my + 0.8);
+        }
+      }
+
+      if (state.showLabels) {
+        doc.setFont(fontLabels, "normal");
+        doc.setFontSize(R * 0.068);
+        doc.setTextColor(...pal.labelRgb);
+        for (let i = 0; i < catalog.labels.length; i++) {
+          const lb = catalog.labels[i];
+          const pr = precessJ2000(lb[1], lb[2], P);
+          const pt = projectSkyPoint(pr.ra, pr.dec, lstDeg, sinLat, cosLat);
+          if (pt.alt > 6 * DEG && pt.r < 0.91) {
+            doc.text(lb[0].toUpperCase(), cx + pt.nx * R, cy + pt.ny * R, { align: "center" });
+          }
+        }
+      }
+
+      /* Horizon Ring & Bezel */
+      doc.setDrawColor(...pal.borderRgb);
+      doc.setLineWidth(W * 0.0027);
+      doc.circle(cx, cy, R, "S");
+
+      if (state.showBezel) {
+        doc.setDrawColor(...pal.borderMutedRgb);
+        doc.setLineWidth(W * 0.001);
+        doc.circle(cx, cy, R + W * 0.011, "S");
+
+        for (let deg = 0; deg < 360; deg += 15) {
+          const rad = deg * DEG;
+          const isCardinal = deg % 90 === 0;
+          const tLen = isCardinal ? W * 0.013 : W * 0.007;
+          doc.setLineWidth(isCardinal ? W * 0.0016 : W * 0.0009);
+          doc.line(
+            cx + Math.sin(rad) * R,
+            cy - Math.cos(rad) * R,
+            cx + Math.sin(rad) * (R + tLen),
+            cy - Math.cos(rad) * (R + tLen)
+          );
+        }
+
+        doc.setFont(fontMonoMed, "normal");
+        doc.setFontSize(W * 0.036);
+        doc.setTextColor(...pal.cardinalRgb);
+        const off = R + W * 0.031;
+        doc.text("N", cx, cy - off + 1, { align: "center" });
+        doc.text("S", cx, cy + off + 1, { align: "center" });
+        doc.text("E", cx - off, cy + 1, { align: "center" });
+        doc.text("W", cx + off, cy + 1, { align: "center" });
+      }
+
+      const rawLines = (state.title || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const titlePt = W * g.titleScale * (isSerif ? 3.1 : 2.65);
+      const titleStepMm = W * g.titleScale * (isSerif ? 1.2 : 1.24);
+      doc.setFont(fontTitle, "normal");
+      doc.setFontSize(titlePt);
       doc.setTextColor(...pal.titleRgb);
-      doc.text(state.locationLabel.trim().toUpperCase(), cx, metaY, { align: "center" });
-      metaY += g.lineStep;
-    }
 
-    if (state.showCoords) {
-      doc.setFont("courier", "normal");
-      doc.setFontSize(W * g.subScale * 2.5);
-      doc.setTextColor(...pal.subRgb);
-      doc.text(formatPosterDate(state.date, state.time, state.tz).replace(/·/g, "|"), cx, metaY, {
-        align: "center",
+      rawLines.forEach((line, idx) => {
+        doc.text(normalizeRomanianUpper(line), cx, g.titleY + idx * titleStepMm, {
+          align: "center",
+        });
       });
-      metaY += g.lineStep * 0.85;
-      doc.text(formatCoords(state.lat, state.lng).replace(/·/g, "|"), cx, metaY, {
-        align: "center",
-      });
-    }
 
-    doc.save("night-sky-" + state.size + "-" + state.theme + "-" + state.date + ".pdf");
-    showToast("Downloaded " + fmt.label + " Vector PDF");
+      const dividerY = g.titleY + Math.max(1, rawLines.length) * titleStepMm + g.divGap;
+      doc.setDrawColor(...pal.borderMutedRgb);
+      doc.setLineWidth(W * 0.0012);
+      doc.line(cx - W * 0.075, dividerY, cx - W * 0.012, dividerY);
+      doc.line(cx + W * 0.012, dividerY, cx + W * 0.075, dividerY);
+
+      /* Star-diamond ornament matching live canvas */
+      const dSize = W * 0.0052;
+      doc.setFillColor(...pal.borderRgb);
+      doc.lines(
+        [
+          [dSize, dSize],
+          [-dSize, dSize],
+          [-dSize, -dSize],
+          [dSize, -dSize],
+        ],
+        cx,
+        dividerY - dSize,
+        [1, 1],
+        "F",
+        true
+      );
+
+      let metaY = dividerY + g.metaGap;
+      if (state.locationLabel && state.locationLabel.trim()) {
+        doc.setFont(fontMonoMed, "normal");
+        doc.setFontSize(W * g.locScale * 2.55);
+        doc.setTextColor(...pal.titleRgb);
+        doc.text(normalizeRomanianUpper(state.locationLabel.trim()), cx, metaY, {
+          align: "center",
+        });
+        metaY += g.lineStep;
+      }
+
+      if (state.showCoords) {
+        doc.setFont(fontMonoReg, "normal");
+        doc.setFontSize(W * g.subScale * 2.5);
+        doc.setTextColor(...pal.subRgb);
+        const dateLine = formatPosterDate(state.date, state.time, state.tz);
+        const coordLine = formatCoords(state.lat, state.lng);
+        doc.text(hasUnicodeFonts ? dateLine : dateLine.replace(/·/g, "|"), cx, metaY, {
+          align: "center",
+        });
+        metaY += g.lineStep * 0.85;
+        doc.text(hasUnicodeFonts ? coordLine : coordLine.replace(/·/g, "|"), cx, metaY, {
+          align: "center",
+        });
+      }
+
+      doc.save("night-sky-" + state.size + "-" + state.theme + "-" + state.date + ".pdf");
+      showToast("Downloaded " + fmt.label + " Vector PDF");
+    } finally {
+      isExportingPdf = false;
+    }
   }
 
   /* ========================================================================
@@ -1322,7 +1454,7 @@
     tzSelect.value = String(state.tz);
 
     if (typeof label === "string") {
-      state.locationLabel = label.toUpperCase();
+      state.locationLabel = normalizeRomanianUpper(label);
       locInput.value = state.locationLabel;
     }
 
@@ -1351,19 +1483,21 @@
     marker = L.marker([state.lat, state.lng], { icon: pinIcon, draggable: true }).addTo(map);
 
     map.on("click", function (e) {
+      userPickedLocation = true;
       document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("is-active"));
       setCoordinates(e.latlng.lat, e.latlng.lng, null, false);
       reverseGeocode(e.latlng.lat, e.latlng.lng);
     });
 
     marker.on("dragend", function () {
+      userPickedLocation = true;
       const pos = marker.getLatLng();
       setCoordinates(pos.lat, pos.lng, null, false);
       reverseGeocode(pos.lat, pos.lng);
     });
   }
 
-  async function reverseGeocode(lat, lng) {
+  async function reverseGeocode(lat, lng, autoOnly) {
     try {
       const res = await fetch(
         "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
@@ -1372,13 +1506,14 @@
           encodeURIComponent(lng)
       );
       if (!res.ok) return;
+      if (autoOnly && userPickedLocation) return;
       const data = await res.json();
       const addr = data.address || {};
       const city = addr.city || addr.town || addr.village || addr.county || addr.state || "";
       const country = addr.country || "";
       const label = [city, country].filter(Boolean).join(", ");
-      if (label) {
-        state.locationLabel = label.toUpperCase();
+      if (label && (!autoOnly || !userPickedLocation)) {
+        state.locationLabel = normalizeRomanianUpper(label);
         locInput.value = state.locationLabel;
         renderPreview();
       }
@@ -1437,6 +1572,7 @@
         const shortLabel =
           parts.length >= 2 ? parts[0] + ", " + parts[parts.length - 1] : parts[0];
         document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("is-active"));
+        userPickedLocation = true;
         setCoordinates(hit.lat, hit.lon, shortLabel, true);
         showToast("Centered on " + shortLabel);
       }
@@ -1451,6 +1587,7 @@
   document.querySelectorAll(".preset-chip").forEach((chip) => {
     if (chip.id === "ours-preset-btn") return;
     chip.addEventListener("click", () => {
+      userPickedLocation = true;
       document.querySelectorAll(".preset-chip").forEach((c) =>
         c.classList.toggle("is-active", c === chip)
       );
@@ -1469,19 +1606,26 @@
       showToast("Geolocation unavailable");
       return;
     }
+    userPickedLocation = true;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const localTz = Math.round(-new Date().getTimezoneOffset() / 60);
         setCoordinates(pos.coords.latitude, pos.coords.longitude, null, true, localTz);
-        reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+        reverseGeocode(pos.coords.latitude, pos.coords.longitude, false);
         showToast("Location updated");
       },
       () => showToast("Location permission denied")
     );
   });
 
-  latInput.addEventListener("change", () => setCoordinates(latInput.value, lngInput.value, null, true));
-  lngInput.addEventListener("change", () => setCoordinates(latInput.value, lngInput.value, null, true));
+  latInput.addEventListener("change", () => {
+    userPickedLocation = true;
+    setCoordinates(latInput.value, lngInput.value, null, true);
+  });
+  lngInput.addEventListener("change", () => {
+    userPickedLocation = true;
+    setCoordinates(latInput.value, lngInput.value, null, true);
+  });
 
   tzSelect.addEventListener("change", () => {
     state.tz = Number(tzSelect.value);
@@ -1541,7 +1685,8 @@
   });
 
   function restoreOurs() {
-    state = { ...state, ...defaults };
+    userPickedLocation = true;
+    state = { ...state, ...oursPreset };
     applyStateToInputs();
     document.querySelectorAll(".preset-chip").forEach((c) => {
       c.classList.toggle("is-active", c.id === "ours-preset-btn");
@@ -1550,7 +1695,7 @@
       map.flyTo([state.lat, state.lng], 12, { duration: 0.75 });
     }
     renderPreview();
-    showToast("OURS <3 · Downtown Pitești");
+    showToast("OURS <3 · Pitești · Oct 15, 2022");
   }
 
   document.getElementById("reset-default-btn")?.addEventListener("click", restoreOurs);
@@ -1598,6 +1743,7 @@
   });
 
   locInput.addEventListener("input", () => {
+    userPickedLocation = true;
     state.locationLabel = locInput.value;
     renderPreview();
   });
@@ -1623,6 +1769,23 @@
   document.getElementById("export-png-btn")?.addEventListener("click", exportPNG);
   document.getElementById("export-png-header")?.addEventListener("click", exportPNG);
 
+  /* Request device location automatically on first load (graceful fallback if denied) */
+  function autoDetectDeviceLocation() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (userPickedLocation) return;
+        const localTz = Math.round(-new Date().getTimezoneOffset() / 60);
+        setCoordinates(pos.coords.latitude, pos.coords.longitude, null, true, localTz);
+        reverseGeocode(pos.coords.latitude, pos.coords.longitude, true);
+      },
+      () => {
+        // Silently keep fallback location (Pitești, Romania) + today's sky
+      },
+      { enableHighAccuracy: false, timeout: 7000, maximumAge: 300000 }
+    );
+  }
+
   /* Bootstrap */
   async function init() {
     initMap();
@@ -1637,24 +1800,24 @@
 
     if (profileRes.status === "fulfilled" && profileRes.value && profileRes.value.nightsky) {
       const ns = profileRes.value.nightsky;
-      const lat = typeof ns.lat === "number" ? ns.lat : defaults.lat;
-      const lng = typeof ns.lng === "number" ? ns.lng : defaults.lng;
-      defaults = {
+      const lat = typeof ns.lat === "number" ? ns.lat : oursPreset.lat;
+      const lng = typeof ns.lng === "number" ? ns.lng : oursPreset.lng;
+      oursPreset = {
         lat,
         lng,
-        tz: typeof ns.tz === "number" ? ns.tz : estimateTimezoneFromLng(lng),
-        date: ns.date || defaults.date,
-        time: ns.time || defaults.time,
+        tz: typeof ns.tz === "number" ? ns.tz : oursPreset.tz,
+        date: ns.date || oursPreset.date,
+        time: ns.time || oursPreset.time,
         size: POSTER_SIZES[ns.size] ? ns.size : "a3",
-        theme: POSTER_THEMES[ns.theme] ? ns.theme : "obsidian",
+        theme: POSTER_THEMES[ns.theme] ? ns.theme : "cosmos",
         font: ns.font === "serif" ? "serif" : "sans",
-        title: ns.title || defaults.title,
-        locationLabel: ns.locationLabel || defaults.locationLabel,
+        title: ns.title || oursPreset.title,
+        locationLabel: ns.locationLabel || oursPreset.locationLabel,
       };
-      state = { ...state, ...defaults };
     }
 
     applyStateToInputs();
+    autoDetectDeviceLocation();
 
     if (catRes.status === "fulfilled" && catRes.value) {
       catalog = catRes.value;

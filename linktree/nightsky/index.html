@@ -23,7 +23,7 @@
     />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="../images/avatar@2x.png" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
 
     <!-- Typography (Inter + JetBrains Mono + Cormorant Garamond gallery serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -53,7 +53,7 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="./nightsky.css?v=4" />
+    <link rel="stylesheet" href="./nightsky.css?v=5" />
   </head>
 
   <body>
@@ -74,6 +74,18 @@
         </div>
 
         <div class="header-actions">
+          <button
+            type="button"
+            class="ours-btn"
+            id="ours-header-btn"
+            title="Jump to our special sky — Downtown Pitești"
+          >
+            <svg class="heart-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            <span>OURS &lt;3</span>
+          </button>
+
           <a
             href="./nightsky.jpg"
             target="_blank"
@@ -184,7 +196,13 @@
               </form>
 
               <div class="preset-row" aria-label="Quick city presets">
-                <button type="button" class="preset-chip is-active" data-lat="44.4268" data-lng="26.1025" data-tz="2" data-name="Bucharest, Romania">Bucharest</button>
+                <button type="button" class="preset-chip preset-chip--ours is-active" id="ours-preset-btn" data-lat="44.8565" data-lng="24.8692" data-tz="2" data-name="Pitești, Romania">
+                  <svg class="heart-mini" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                  <span>OURS &lt;3 · Pitești</span>
+                </button>
+                <button type="button" class="preset-chip" data-lat="44.4268" data-lng="26.1025" data-tz="2" data-name="Bucharest, Romania">Bucharest</button>
                 <button type="button" class="preset-chip" data-lat="51.5074" data-lng="-0.1278" data-tz="0" data-name="London, UK">London</button>
                 <button type="button" class="preset-chip" data-lat="48.8566" data-lng="2.3522" data-tz="1" data-name="Paris, France">Paris</button>
                 <button type="button" class="preset-chip" data-lat="40.7128" data-lng="-74.0060" data-tz="-5" data-name="New York, USA">New York</button>
@@ -196,11 +214,11 @@
               <div class="coords-grid">
                 <div class="field">
                   <label for="lat-input">Latitude</label>
-                  <input type="number" id="lat-input" step="0.0001" min="-90" max="90" value="44.4268" />
+                  <input type="number" id="lat-input" step="0.0001" min="-90" max="90" value="44.8565" />
                 </div>
                 <div class="field">
                   <label for="lng-input">Longitude</label>
-                  <input type="number" id="lng-input" step="0.0001" min="-180" max="180" value="26.1025" />
+                  <input type="number" id="lng-input" step="0.0001" min="-180" max="180" value="24.8692" />
                 </div>
               </div>
             </section>
@@ -247,7 +265,12 @@
             <section class="control-card">
               <div class="card-head">
                 <span class="step-label">03 / Gallery Design</span>
-                <button type="button" class="mini-action" id="reset-default-btn" title="Restore default poster">Reset Default</button>
+                <button type="button" class="ours-mini-btn" id="reset-default-btn" title="Restore OURS <3 default poster">
+                  <svg class="heart-mini" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                  <span>OURS &lt;3</span>
+                </button>
               </div>
 
               <div class="field">
@@ -329,7 +352,7 @@ TOGETHER</textarea>
                 <input
                   type="text"
                   id="poster-loc-input"
-                  value="BUCHAREST, ROMANIA"
+                  value="PITEȘTI, ROMANIA"
                   placeholder="City, Country"
                 />
               </div>
@@ -442,6 +465,6 @@ TOGETHER</textarea>
       crossorigin=""
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="./nightsky.js?v=4"></script>
+    <script src="./nightsky.js?v=5"></script>
   </body>
 </html>

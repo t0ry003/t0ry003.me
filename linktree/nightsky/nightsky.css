@@ -249,6 +249,123 @@ canvas {
   height: 15px;
 }
 
+/* Joyful OURS <3 Button */
+.ours-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding-inline: 13px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.18), rgba(244, 114, 182, 0.18));
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 18px rgba(251, 113, 133, 0.14);
+  transition: transform 0.18s var(--ease), box-shadow 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="light"] .ours-btn {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.1), rgba(236, 72, 153, 0.12));
+  border-color: rgba(225, 29, 72, 0.35);
+  color: #e11d48;
+}
+
+.ours-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  border-color: #fb7185;
+  box-shadow: 0 4px 22px rgba(251, 113, 133, 0.3);
+}
+
+.ours-btn:active {
+  transform: scale(0.97);
+}
+
+.heart-icon {
+  width: 13.5px;
+  height: 13.5px;
+  color: #fb7185;
+  transition: transform 0.22s var(--ease);
+}
+
+[data-theme="light"] .heart-icon,
+[data-theme="light"] .heart-mini {
+  color: #e11d48;
+}
+
+.ours-btn:hover .heart-icon,
+.ours-mini-btn:hover .heart-mini,
+.preset-chip--ours:hover .heart-mini {
+  animation: heartPulse 0.7s ease-in-out infinite;
+}
+
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.24); }
+}
+
+.ours-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(251, 113, 133, 0.42);
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.14), rgba(244, 114, 182, 0.14));
+  color: #fda4af;
+  transition: transform 0.15s var(--ease), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-theme="light"] .ours-mini-btn {
+  color: #e11d48;
+  border-color: rgba(225, 29, 72, 0.32);
+}
+
+.ours-mini-btn:hover {
+  border-color: #fb7185;
+  box-shadow: 0 2px 14px rgba(251, 113, 133, 0.22);
+}
+
+.heart-mini {
+  width: 11.5px;
+  height: 11.5px;
+  color: #fb7185;
+}
+
+.preset-chip--ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: rgba(251, 113, 133, 0.4);
+  background: rgba(251, 113, 133, 0.1);
+  color: #fda4af;
+  font-weight: 600;
+}
+
+[data-theme="light"] .preset-chip--ours {
+  color: #e11d48;
+  border-color: rgba(225, 29, 72, 0.32);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+button.preset-chip--ours.is-active,
+button.preset-chip--ours:hover {
+  border-color: #fb7185;
+  background: rgba(251, 113, 133, 0.22);
+  color: #fecdd3;
+}
+
+[data-theme="light"] button.preset-chip--ours.is-active,
+[data-theme="light"] button.preset-chip--ours:hover {
+  color: #be123c;
+  background: rgba(244, 63, 94, 0.14);
+}
+
 [data-theme="dark"] .icon-moon,
 [data-theme="light"] .icon-sun {
   display: none;

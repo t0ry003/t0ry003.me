@@ -240,8 +240,8 @@
   }
 
   let defaults = {
-    lat: 44.4268,
-    lng: 26.1025,
+    lat: 44.8565,
+    lng: 24.8692,
     tz: 2,
     date: "2023-10-15",
     time: "22:00",
@@ -249,7 +249,7 @@
     theme: "obsidian",
     font: "sans",
     title: "THE DAY WE GOT\nTOGETHER",
-    locationLabel: "BUCHAREST, ROMANIA",
+    locationLabel: "PITEȘTI, ROMANIA",
   };
 
   let catalog = null;
@@ -1335,7 +1335,7 @@
 
   function initMap() {
     if (!window.L) return;
-    map = L.map("map", { center: [state.lat, state.lng], zoom: 6, zoomControl: true });
+    map = L.map("map", { center: [state.lat, state.lng], zoom: 11, zoomControl: true });
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
@@ -1409,7 +1409,7 @@
 
     applyPosterSizeUI();
     if (marker) marker.setLatLng([state.lat, state.lng]);
-    if (map) map.setView([state.lat, state.lng], 6);
+    if (map) map.setView([state.lat, state.lng], 11);
   }
 
   /* Event Bindings */
@@ -1449,6 +1449,7 @@
   });
 
   document.querySelectorAll(".preset-chip").forEach((chip) => {
+    if (chip.id === "ours-preset-btn") return;
     chip.addEventListener("click", () => {
       document.querySelectorAll(".preset-chip").forEach((c) =>
         c.classList.toggle("is-active", c === chip)
@@ -1539,11 +1540,24 @@
     showToast("Synced to live current sky");
   });
 
-  document.getElementById("reset-default-btn")?.addEventListener("click", () => {
+  function restoreOurs() {
     state = { ...state, ...defaults };
     applyStateToInputs();
+    document.querySelectorAll(".preset-chip").forEach((c) => {
+      c.classList.toggle("is-active", c.id === "ours-preset-btn");
+    });
+    if (map) {
+      map.flyTo([state.lat, state.lng], 12, { duration: 0.75 });
+    }
     renderPreview();
-    showToast("Restored default poster");
+    showToast("OURS <3 · Downtown Pitești");
+  }
+
+  document.getElementById("reset-default-btn")?.addEventListener("click", restoreOurs);
+  document.getElementById("ours-header-btn")?.addEventListener("click", restoreOurs);
+  document.getElementById("ours-preset-btn")?.addEventListener("click", (e) => {
+    e.stopImmediatePropagation();
+    restoreOurs();
   });
 
   document.querySelectorAll(".size-btn").forEach((btn) => {

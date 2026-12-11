@@ -115,7 +115,8 @@ def _replace_meta(txt: str, attr: str, name: str, value: str) -> str:
 def update_static_meta_tags(profile: dict, playlists: list[dict]) -> None:
     """Keep crawler-visible titles, descriptions, Twitter/OG tags, and JSON-LD in sync."""
     ident = profile.get("identity", {})
-    name = ident.get("name", "Rareș Olteanu")
+    name = ident.get("name", "Rareș Cristian")
+    full_name = ident.get("fullName", "Rareș-Cristian Olteanu")
     role = ident.get("roleHeadline", "CAD Software Engineer & AI Harness Engineer.").rstrip(".")
     lead = ident.get("heroLead", "")
     lt_bio = ident.get("linktreeBio", "")
@@ -142,6 +143,7 @@ def update_static_meta_tags(profile: dict, playlists: list[dict]) -> None:
                 for node in data.get("@graph", [data]):
                     if node.get("@type") == "Person":
                         node["name"] = name
+                        node["alternateName"] = [full_name, ident.get("handle", "t0ry003")]
                         node["jobTitle"] = f"{short_role} & AI Harness Engineer"
                         node["description"] = full_ld_desc
                         if isinstance(node.get("worksFor"), dict):
@@ -311,7 +313,7 @@ def base_og_shell(body_html: str, extra_css: str = "") -> str:
 def build_portfolio_og_html(profile: dict, total_stars: int, avatar_uri: str) -> str:
     ident = profile.get("identity", {})
     metrics = profile.get("metrics", [])[:3]
-    name = html.escape(ident.get("name", "Rareș Olteanu"))
+    name = html.escape(ident.get("name", "Rareș Cristian"))
     role = html.escape(ident.get("roleHeadline", "CAD Software Engineer & AI Harness Engineer."))
     status = html.escape(ident.get("statusRole", "CAD Engineer @ Marvell"))
     loc = html.escape(ident.get("location", "Bucharest, RO"))
@@ -363,7 +365,7 @@ def build_portfolio_og_html(profile: dict, total_stars: int, avatar_uri: str) ->
 
 def build_linktree_og_html(profile: dict, avatar_uri: str) -> str:
     ident = profile.get("identity", {})
-    name = html.escape(ident.get("name", "Rareș Olteanu"))
+    name = html.escape(ident.get("name", "Rareș Cristian"))
     role = html.escape(ident.get("roleHeadline", "CAD Software Engineer & AI Harness Engineer.").rstrip("."))
 
     chips = [

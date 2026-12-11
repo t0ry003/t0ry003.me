@@ -184,13 +184,15 @@
       const brandName = document.querySelector(".brand-name");
       if (brandName && id.name) brandName.textContent = id.name;
 
-      const metaValues = document.querySelectorAll(".portrait-meta .meta-value");
-      if (metaValues.length >= 4) {
-        metaValues[0].textContent = id.shortRole || "";
-        metaValues[1].textContent = id.specialty || "";
-        metaValues[2].textContent = id.company || "";
-        metaValues[3].textContent = id.degreeShort || "";
-      }
+      const setMeta = (key, val) => {
+        const el = document.querySelector('.portrait-meta .meta-value[data-meta="' + key + '"]');
+        if (el && val) el.textContent = val;
+      };
+      setMeta("fullName", id.fullName || "Rareș-Cristian Olteanu");
+      setMeta("shortRole", id.shortRole);
+      setMeta("specialty", id.specialty);
+      setMeta("company", id.company);
+      setMeta("degreeShort", id.degreeShort);
 
       /* Metrics Strip */
       const metricsStrip = document.querySelector(".metrics-strip");
@@ -375,6 +377,9 @@
       }
 
       bindSpotlights();
+      if (window.AppMotion && typeof window.AppMotion.refreshReveals === "function") {
+        window.AppMotion.refreshReveals();
+      }
     } catch {
       /* Static HTML fallback stays seamlessly intact */
     }
@@ -425,6 +430,13 @@
       label: "Open Resume PDF",
       hint: "PDF",
       run: () => window.open("./assets/cv/RaresOlteanu_Resume.pdf", "_blank", "noopener"),
+    },
+    {
+      label: "Share Profile",
+      hint: "Action",
+      run: () => {
+        if (window.AppShare) window.AppShare.open(null, {});
+      },
     },
     {
       label: "Open Linktree",

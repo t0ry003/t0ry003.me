@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Shared Motion System — Cross-Page Transitions, Scroll Reveal & Share UI
+   ========================================================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both vtFadeOut;
+}
+
+::view-transition-new(root) {
+  animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both vtFadeIn;
+}
+
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vtFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fallback subtle page exit when browser lacks @view-transition */
+body {
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease, color 240ms ease;
+}
+
+body.is-page-leaving {
+  opacity: 0;
+}
+
+/* Subtle Top Reading Progress Hairline */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 999;
+  pointer-events: none;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.scroll-progress-bar.is-active {
+  opacity: 0.9;
+}
+
+/* Tasteful Dynamic Scroll-Reveal (JS-enabled only, never hides without JS) */
+.js-motion .scroll-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.js-motion .scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* ==========================================================================
+   Direct Share Popover & Toast (Obsidian / Light Glass)
+   ========================================================================== */
+
+.share-popover {
+  position: fixed;
+  z-index: 9998;
+  width: 268px;
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(17, 17, 20, 0.95);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  color: #fafafa;
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  animation: sharePopIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme="light"] .share-popover {
+  border-color: rgba(9, 9, 11, 0.11);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 22px 50px -14px rgba(9, 9, 11, 0.18),
+    0 0 0 1px rgba(9, 9, 11, 0.04) inset;
+  color: #09090b;
+}
+
+@keyframes sharePopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.share-pop-head {
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 6px;
+}
+
+[data-theme="light"] .share-pop-head {
+  border-bottom-color: rgba(9, 9, 11, 0.08);
+}
+
+.share-pop-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.share-pop-url {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 10.5px;
+  color: #71717a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.share-pop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.share-pop-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="light"] .share-pop-item:hover {
+  background: rgba(9, 9, 11, 0.055);
+}
+
+.share-pop-item:active {
+  transform: scale(0.98);
+}
+
+.share-pop-item--primary {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+[data-theme="light"] .share-pop-item--primary {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
+}
+
+.share-pop-item--primary:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.share-pop-item.is-copied {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+}
+
+.share-pop-item svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.share-pop-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 4px 6px;
+}
+
+[data-theme="light"] .share-pop-sep {
+  background: rgba(9, 9, 11, 0.07);
+}
+
+/* Floating Toast */
+.share-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 9999;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(17, 17, 20, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fafafa;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] .share-toast {
+  border-color: rgba(9, 9, 11, 0.12);
+  background: rgba(9, 9, 11, 0.92);
+  color: #fafafa;
+}
+
+.share-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .share-popover {
+    animation: none !important;
+  }
+
+  .js-motion .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -230,9 +230,29 @@
   calendarEl.addEventListener("pointermove", positionTooltip);
 
   calendarEl.addEventListener("pointerout", function (e) {
+    if (e.pointerType === "touch") return;
     if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".week-cell")) {
       tooltipEl.hidden = true;
     }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".week-cell")) {
+      tooltipEl.hidden = true;
+    }
+  });
+
+  /* Mobile Density Toggle (52w Full vs 26w Large — both zero horizontal scroll) */
+  document.querySelectorAll(".mvt-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const large = btn.dataset.density === "large";
+      calendarEl.classList.toggle("is-mobile-large", large);
+      document.querySelectorAll(".mvt-btn").forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-checked", active ? "true" : "false");
+      });
+    });
   });
 
   /* Controls */

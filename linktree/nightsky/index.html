@@ -53,7 +53,7 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="./nightsky.css?v=2" />
+    <link rel="stylesheet" href="./nightsky.css?v=3" />
   </head>
 
   <body>
@@ -149,7 +149,8 @@
           <h1 class="ns-title">Night Sky Studio</h1>
           <p class="ns-lead">
             Pick any coordinates on the map and any moment in time to render the
-            exact sky overhead — exportable as a vector A4 PDF or 300 DPI print.
+            exact sky overhead — live-previewed at true aspect ratio and
+            exportable as a vector PDF or 300 DPI print (A3 default).
           </p>
         </div>
 
@@ -242,21 +243,55 @@
             <section class="control-card">
               <div class="card-head">
                 <span class="step-label">03 / Poster Design</span>
+                <button type="button" class="mini-action" id="reset-default-btn" title="Restore default poster">Reset Default</button>
               </div>
 
-              <div class="theme-picker" role="radiogroup" aria-label="Poster color theme">
-                <button type="button" class="poster-theme-btn is-active" data-poster-theme="obsidian" role="radio" aria-checked="true">
-                  <span class="pt-swatch pt-swatch--obsidian"></span>
-                  <span>Obsidian</span>
-                </button>
-                <button type="button" class="poster-theme-btn" data-poster-theme="midnight" role="radio" aria-checked="false">
-                  <span class="pt-swatch pt-swatch--midnight"></span>
-                  <span>Midnight</span>
-                </button>
-                <button type="button" class="poster-theme-btn" data-poster-theme="light" role="radio" aria-checked="false">
-                  <span class="pt-swatch pt-swatch--light"></span>
-                  <span>Editorial Light</span>
-                </button>
+              <div class="field">
+                <label>Poster Size &amp; Format</label>
+                <div class="size-grid" role="radiogroup" aria-label="Poster size">
+                  <button type="button" class="size-btn is-active" data-size="a3" role="radio" aria-checked="true">
+                    <strong>A3</strong>
+                    <small>297×420mm</small>
+                  </button>
+                  <button type="button" class="size-btn" data-size="a4" role="radio" aria-checked="false">
+                    <strong>A4</strong>
+                    <small>210×297mm</small>
+                  </button>
+                  <button type="button" class="size-btn" data-size="a2" role="radio" aria-checked="false">
+                    <strong>A2</strong>
+                    <small>420×594mm</small>
+                  </button>
+                  <button type="button" class="size-btn" data-size="50x70" role="radio" aria-checked="false">
+                    <strong>50×70</strong>
+                    <small>50×70 cm</small>
+                  </button>
+                  <button type="button" class="size-btn" data-size="square" role="radio" aria-checked="false">
+                    <strong>Square</strong>
+                    <small>30×30 cm</small>
+                  </button>
+                  <button type="button" class="size-btn" data-size="wallpaper" role="radio" aria-checked="false">
+                    <strong>Phone</strong>
+                    <small>9 : 19.5</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field mt-14">
+                <label>Theme</label>
+                <div class="theme-picker" role="radiogroup" aria-label="Poster color theme">
+                  <button type="button" class="poster-theme-btn is-active" data-poster-theme="obsidian" role="radio" aria-checked="true">
+                    <span class="pt-swatch pt-swatch--obsidian"></span>
+                    <span>Obsidian</span>
+                  </button>
+                  <button type="button" class="poster-theme-btn" data-poster-theme="midnight" role="radio" aria-checked="false">
+                    <span class="pt-swatch pt-swatch--midnight"></span>
+                    <span>Midnight</span>
+                  </button>
+                  <button type="button" class="poster-theme-btn" data-poster-theme="light" role="radio" aria-checked="false">
+                    <span class="pt-swatch pt-swatch--light"></span>
+                    <span>Editorial Light</span>
+                  </button>
+                </div>
               </div>
 
               <div class="field mt-14">
@@ -264,8 +299,9 @@
                 <textarea
                   id="poster-title-input"
                   rows="2"
-                  placeholder="UNDER THESE STARS"
-                >THE NIGHT SKY</textarea>
+                  placeholder="THE DAY WE GOT TOGETHER"
+                >THE DAY WE GOT
+TOGETHER</textarea>
               </div>
 
               <div class="field mt-12">
@@ -310,7 +346,14 @@
           <!-- Preview Column -->
           <div class="preview-col">
             <div class="preview-stage">
-              <div class="poster-frame">
+              <div class="preview-meta-pill" id="size-readout">
+                <span class="live-dot"></span>
+                <span>Live Preview</span>
+                <span class="dot-sep">·</span>
+                <span id="format-badge">A3 · 297 × 420 mm · 3508 × 4961 px</span>
+              </div>
+
+              <div class="poster-frame" id="poster-frame">
                 <canvas
                   id="sky-canvas"
                   width="1120"
@@ -334,7 +377,7 @@
                     <polyline points="14 2 14 8 20 8" />
                     <path d="M12 18v-6M9 15l3 3 3-3" />
                   </svg>
-                  <span>Download Vector A4 PDF</span>
+                  <span id="export-pdf-label">Download A3 Vector PDF</span>
                 </button>
                 <button type="button" class="btn btn-secondary" id="export-png-btn">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -342,7 +385,7 @@
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" x2="12" y1="15" y2="3" />
                   </svg>
-                  <span>Download 300 DPI PNG</span>
+                  <span id="export-png-label">Download A3 PNG</span>
                 </button>
               </div>
             </div>
@@ -370,6 +413,6 @@
       crossorigin=""
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="./nightsky.js?v=2"></script>
+    <script src="./nightsky.js?v=3"></script>
   </body>
 </html>

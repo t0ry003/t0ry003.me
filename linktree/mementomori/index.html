@@ -46,7 +46,7 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="./mementomori.css?v=3" />
+    <link rel="stylesheet" href="./mementomori.css?v=4" />
   </head>
 
   <body>
@@ -236,8 +236,14 @@
               </span>
             </div>
 
-            <div class="calendar-hint">
-              <span>26w + 26w per row · Hover any week to inspect</span>
+            <div class="calendar-right">
+              <div class="mobile-view-toggle" role="radiogroup" aria-label="Mobile grid density">
+                <button type="button" class="mvt-btn is-active" data-density="compact" role="radio" aria-checked="true">52w Full</button>
+                <button type="button" class="mvt-btn" data-density="large" role="radio" aria-checked="false">26w Large</button>
+              </div>
+              <div class="calendar-hint">
+                <span>26w + 26w per row · Hover any week to inspect</span>
+              </div>
             </div>
           </div>
 
@@ -279,6 +285,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="./mementomori.js?v=3"></script>
+    <script src="./mementomori.js?v=4"></script>
   </body>
 </html>

@@ -183,5 +183,15 @@
       "heading": "Hardware & Embedded Roots",
       "items": ["STM32", "ESP32", "MQTT", "Raspberry Pi", "OrCAD / Altium", "PCB Design"]
     }
-  ]
+  ],
+  "nightsky": {
+    "title": "THE DAY WE GOT\nTOGETHER",
+    "locationLabel": "BUCHAREST, ROMANIA",
+    "lat": 44.4268,
+    "lng": 26.1025,
+    "date": "2023-10-15",
+    "time": "22:00",
+    "size": "a3",
+    "theme": "obsidian"
+  }
 }

@@ -314,10 +314,13 @@
       el.value = getByPath(profileData, el.dataset.bind) || "";
       if (!el.dataset.boundListener) {
         el.dataset.boundListener = "1";
-        el.addEventListener("input", function () {
-          setByPath(profileData, el.dataset.bind, el.value);
+        const handler = function () {
+          const val = el.type === "number" ? Number(el.value) : el.value;
+          setByPath(profileData, el.dataset.bind, val);
           markDirty("profile");
-        });
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
       }
     });
   }

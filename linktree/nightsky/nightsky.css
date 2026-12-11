@@ -557,6 +557,51 @@ input[type="range"] {
   cursor: pointer;
 }
 
+/* Poster Size Grid */
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.size-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.size-btn strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.size-btn small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.size-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.size-btn.is-active {
+  border-color: var(--accent-sky);
+  background: var(--accent-sky-soft);
+}
+
+.size-btn.is-active strong {
+  color: var(--accent-sky);
+}
+
 /* Poster Theme Picker */
 .theme-picker {
   display: grid;
@@ -654,15 +699,45 @@ input[type="range"] {
   gap: 16px;
 }
 
+.preview-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
 .poster-frame {
   width: 100%;
-  max-width: 510px;
-  aspect-ratio: 210 / 297;
+  max-width: 490px;
+  aspect-ratio: 297 / 420;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-poster);
   background: #050507;
+  transition: aspect-ratio 0.25s var(--ease), max-width 0.25s var(--ease);
+}
+
+.poster-frame.is-wallpaper {
+  max-width: 300px;
+}
+
+.poster-frame.is-square {
+  max-width: 500px;
 }
 
 #sky-canvas {
@@ -811,8 +886,31 @@ input[type="range"] {
 }
 
 @media (max-width: 600px) {
+  .ns-container {
+    padding-inline: 16px;
+  }
+
+  .ns-main {
+    padding-top: 24px;
+  }
+
   .btn-label-sm {
     display: none;
+  }
+
+  .poster-frame {
+    max-width: 100%;
+    max-height: 58vh;
+    width: auto;
+    height: auto;
+  }
+
+  .poster-frame.is-wallpaper {
+    max-width: 240px;
+  }
+
+  .map-box {
+    height: 185px;
   }
 
   .export-row {

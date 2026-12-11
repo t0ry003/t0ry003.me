@@ -273,7 +273,7 @@
     time: "22:00",
     size: "a3",
     theme: "cosmos",
-    font: "sans",
+    font: "serif",
     title: "THE DAY WE GOT\nTOGETHER",
     locationLabel: "PITEȘTI, ROMANIA",
   };

@@ -194,6 +194,7 @@
     "date": "2022-10-15",
     "time": "22:00",
     "size": "a3",
-    "theme": "cosmos"
+    "theme": "cosmos",
+    "font": "serif"
   }
 }

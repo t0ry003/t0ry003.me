@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://t0ry003.github.io/t0ry003.me/sitemap.xml

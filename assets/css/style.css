@@ -419,23 +419,59 @@ ul {
   gap: 8px;
 }
 
+.header-linktree-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(52, 211, 153, 0.06)), var(--bg-elevated);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 180ms var(--ease), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.header-linktree-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.14);
+}
+
+.header-lt-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: block;
+  flex-shrink: 0;
+  transition: transform 200ms var(--ease);
+}
+
+.header-linktree-btn:hover .header-lt-icon {
+  transform: scale(1.08);
+}
+
 .social-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  color: var(--text-muted);
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 500;
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease), box-shadow 0.18s ease;
 }
 
 .social-chip:hover {
   color: var(--text);
-  background: var(--bg-elevated);
-  border-color: var(--border);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
 }
 
 .social-chip svg {
@@ -444,17 +480,75 @@ ul {
 }
 
 .social-chip .chip-app-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
   display: block;
   flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   transition: transform 180ms var(--ease);
 }
 
 .social-chip:hover .chip-app-icon {
   transform: scale(1.08);
+}
+
+/* Featured Linktree Hub Pill in Hero */
+.social-chip--hub {
+  gap: 10px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background:
+    radial-gradient(120px 60px at 15% 50%, rgba(56, 189, 248, 0.14), transparent 70%),
+    radial-gradient(120px 60px at 85% 50%, rgba(52, 211, 153, 0.12), transparent 70%),
+    var(--bg-elevated);
+  color: var(--text);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+}
+
+.social-chip--hub:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.18);
+  transform: translateY(-2px);
+}
+
+.social-chip .chip-app-icon--hub {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.hub-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.hub-text strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.hub-text small {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.hub-arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-sky);
+  transition: transform 200ms var(--ease);
+}
+
+.social-chip--hub:hover .hub-arrow {
+  transform: translateX(3px);
 }
 
 /* Portrait Card */
@@ -1334,6 +1428,40 @@ ul {
   }
 
   .footer-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand-name {
+    font-size: 14px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-linktree-btn {
+    height: 32px;
+    padding: 0 9px 0 5px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .header-lt-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cmd-trigger kbd {
     display: none;
   }
 }

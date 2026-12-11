@@ -265,6 +265,17 @@
       .toLocaleUpperCase("ro-RO");
   }
 
+  const DEFAULT_LAYERS = {
+    showLines: true,
+    showMw: true,
+    showPlanets: true,
+    showLabels: false,
+    showGrid: false,
+    showBezel: true,
+    showBorder: true,
+    showCoords: true,
+  };
+
   let oursPreset = {
     lat: 44.8565,
     lng: 24.8692,
@@ -276,6 +287,7 @@
     font: "serif",
     title: "THE DAY WE GOT\nTOGETHER",
     locationLabel: "PITEȘTI, ROMANIA",
+    ...DEFAULT_LAYERS,
   };
 
   const nowInit = getNowMoment();
@@ -292,14 +304,7 @@
     font: "sans",
     title: "THE NIGHT SKY",
     locationLabel: oursPreset.locationLabel,
-    showLines: true,
-    showMw: true,
-    showPlanets: true,
-    showLabels: false,
-    showGrid: false,
-    showBezel: true,
-    showBorder: true,
-    showCoords: true,
+    ...DEFAULT_LAYERS,
   };
 
   let map = null;
@@ -1542,6 +1547,15 @@
       b.setAttribute("aria-checked", active ? "true" : "false");
     });
 
+    if (optLines) optLines.checked = Boolean(state.showLines);
+    if (optMw) optMw.checked = Boolean(state.showMw);
+    if (optPlanets) optPlanets.checked = Boolean(state.showPlanets);
+    if (optLabels) optLabels.checked = Boolean(state.showLabels);
+    if (optGrid) optGrid.checked = Boolean(state.showGrid);
+    if (optBezel) optBezel.checked = Boolean(state.showBezel);
+    if (optBorder) optBorder.checked = Boolean(state.showBorder);
+    if (optCoords) optCoords.checked = Boolean(state.showCoords);
+
     applyPosterSizeUI();
     if (marker) marker.setLatLng([state.lat, state.lng]);
     if (map) map.setView([state.lat, state.lng], 11);
@@ -1803,6 +1817,7 @@
       const lat = typeof ns.lat === "number" ? ns.lat : oursPreset.lat;
       const lng = typeof ns.lng === "number" ? ns.lng : oursPreset.lng;
       oursPreset = {
+        ...DEFAULT_LAYERS,
         lat,
         lng,
         tz: typeof ns.tz === "number" ? ns.tz : oursPreset.tz,
@@ -1810,7 +1825,7 @@
         time: ns.time || oursPreset.time,
         size: POSTER_SIZES[ns.size] ? ns.size : "a3",
         theme: POSTER_THEMES[ns.theme] ? ns.theme : "cosmos",
-        font: ns.font === "serif" ? "serif" : "sans",
+        font: ns.font === "sans" ? "sans" : "serif",
         title: ns.title || oursPreset.title,
         locationLabel: ns.locationLabel || oursPreset.locationLabel,
       };

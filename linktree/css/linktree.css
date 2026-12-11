@@ -475,24 +475,6 @@ svg {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
 }
 
-.accent-sky {
-  background: var(--accent-sky-soft);
-  border-color: transparent;
-  color: var(--accent-sky);
-}
-
-.accent-indigo {
-  background: var(--accent-indigo-soft);
-  border-color: transparent;
-  color: var(--accent-indigo);
-}
-
-.accent-emerald {
-  background: var(--accent-emerald-soft);
-  border-color: transparent;
-  color: var(--accent-emerald);
-}
-
 .link-body {
   display: flex;
   flex-direction: column;

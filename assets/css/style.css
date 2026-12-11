@@ -443,6 +443,20 @@ ul {
   height: 15px;
 }
 
+.social-chip .chip-app-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 180ms var(--ease);
+}
+
+.social-chip:hover .chip-app-icon {
+  transform: scale(1.08);
+}
+
 /* Portrait Card */
 .portrait-card {
   background: var(--bg-elevated);
@@ -640,33 +654,32 @@ ul {
 }
 
 .card-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 18px;
 }
 
-.card-icon svg {
-  width: 20px;
-  height: 20px;
+.card-icon--app {
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
 }
 
-.accent-indigo {
-  background: var(--accent-indigo-soft);
-  color: var(--accent-indigo);
+.card-icon--app .app-icon-img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.accent-sky {
-  background: var(--accent-sky-soft);
-  color: var(--accent-sky);
-}
-
-.accent-emerald {
-  background: var(--accent-emerald-soft);
-  color: var(--accent-emerald);
+.spotlight-card:hover .card-icon--app {
+  transform: scale(1.06);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
 }
 
 .card-title {
@@ -900,13 +913,23 @@ ul {
   object-fit: contain;
 }
 
-.project-logo-holder--svg {
-  color: var(--accent-sky);
+.project-logo-holder--app {
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+  transition: transform 220ms var(--ease);
 }
 
-.project-logo-holder--svg svg {
-  width: 20px;
-  height: 20px;
+.project-logo-holder--app .app-icon-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.project-card:hover .project-logo-holder--app {
+  transform: scale(1.06);
 }
 
 .project-title-row {

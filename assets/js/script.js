@@ -132,20 +132,20 @@
 
   const FOCUS_ICONS = {
     indigo:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>',
+      '<img src="./assets/icons/focus-ai.svg?v=1" alt="" class="app-icon-img" width="42" height="42" />',
     sky:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+      '<img src="./assets/icons/focus-cad.svg?v=1" alt="" class="app-icon-img" width="42" height="42" />',
     emerald:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>',
+      '<img src="./assets/icons/focus-systems.svg?v=1" alt="" class="app-icon-img" width="42" height="42" />',
   };
 
   const PROJECT_SVGS = {
     wave:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>',
+      '<img src="./assets/icons/proj-audio.svg?v=1" alt="" class="app-icon-img" width="44" height="44" />',
     bolt:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+      '<img src="./assets/icons/proj-power.svg?v=1" alt="" class="app-icon-img" width="44" height="44" />',
     code:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+      '<img src="./assets/icons/proj-code.svg?v=1" alt="" class="app-icon-img" width="44" height="44" />',
   };
 
   async function hydrateFromCMS() {
@@ -219,9 +219,7 @@
               .map((t) => '<span class="tag">' + escapeHtml(t) + "</span>")
               .join("");
             return (
-              '<article class="card spotlight-card"><div class="card-icon accent-' +
-              accent +
-              '">' +
+              '<article class="card spotlight-card"><div class="card-icon card-icon--app">' +
               (FOCUS_ICONS[accent] || FOCUS_ICONS.sky) +
               '</div><h3 class="card-title">' +
               escapeHtml(f.title) +
@@ -303,7 +301,7 @@
                 '" alt="' +
                 escapeHtml(p.title) +
                 ' logo" width="28" height="28" loading="lazy" /></div>'
-              : '<div class="project-logo-holder project-logo-holder--svg">' +
+              : '<div class="project-logo-holder project-logo-holder--app">' +
                 (PROJECT_SVGS[p.iconType] || PROJECT_SVGS.code) +
                 "</div>";
             const badgeHtml = p.badge

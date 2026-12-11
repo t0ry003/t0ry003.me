@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Night Sky — Interactive Star Map Studio</title>
+    <meta
+      name="description"
+      content="Generate an astronomically accurate circular star map poster for any location, date, and time — with interactive map selection and high-res A4 PDF/PNG export."
+    />
+    <meta name="author" content="Rareș Olteanu" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Night Sky — Star Map Poster Studio" />
+    <meta
+      property="og:description"
+      content="Generate an astronomically accurate night sky poster for any location, date, and time."
+    />
+    <meta
+      property="og:url"
+      content="https://t0ry003.github.io/t0ry003.me/linktree/nightsky/"
+    />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../images/avatar@2x.png" />
+
+    <!-- Typography (shared with portfolio) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Leaflet Interactive Map CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+
+    <!-- Shared Theme Bootstrap -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var preferred =
+          saved ||
+          (window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark");
+        document.documentElement.setAttribute("data-theme", preferred);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="./nightsky.css?v=2" />
+  </head>
+
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="ns-header">
+      <div class="ns-container header-inner">
+        <div class="header-left">
+          <a href="../index.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            <span>Links</span>
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <a href="../../index.html" class="crumb-link">Portfolio</a>
+        </div>
+
+        <div class="header-actions">
+          <a
+            href="./nightsky.jpg"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn"
+            title="View original keepsake star map"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+            <span class="btn-label-sm">Original</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="export-png-header"
+            title="Download 300 DPI A4 PNG"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span class="btn-label-sm">PNG</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn icon-btn--accent"
+            id="export-pdf-header"
+            title="Download Vector A4 PDF"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="M12 18v-6M9 15l3 3 3-3" />
+            </svg>
+            <span class="btn-label-sm">Export PDF</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn icon-btn--square"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="ns-main">
+      <div class="ns-container">
+        <!-- Intro -->
+        <div class="ns-intro">
+          <div class="eyebrow-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              <path d="M19 3v4M21 5h-4" />
+            </svg>
+            <span>5,044 Bright Stars · 88 IAU Constellations</span>
+          </div>
+          <h1 class="ns-title">Night Sky Studio</h1>
+          <p class="ns-lead">
+            Pick any coordinates on the map and any moment in time to render the
+            exact sky overhead — exportable as a vector A4 PDF or 300 DPI print.
+          </p>
+        </div>
+
+        <!-- 2-Column Studio -->
+        <div class="studio-grid">
+          <!-- Controls Column -->
+          <div class="controls-col">
+            <!-- 01 Location & Map -->
+            <section class="control-card">
+              <div class="card-head">
+                <span class="step-label">01 / Location</span>
+                <button type="button" class="mini-action" id="geo-btn" title="Use your current coordinates">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                  </svg>
+                  <span>Locate Me</span>
+                </button>
+              </div>
+
+              <form id="city-search-form" class="search-row">
+                <input
+                  type="text"
+                  id="city-search-input"
+                  placeholder="Search city or place (e.g. Bucharest, Paris)…"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-secondary btn-sm" id="city-search-btn">
+                  Search
+                </button>
+              </form>
+
+              <div class="preset-row" aria-label="Quick city presets">
+                <button type="button" class="preset-chip is-active" data-lat="44.4268" data-lng="26.1025" data-name="Bucharest, Romania">Bucharest</button>
+                <button type="button" class="preset-chip" data-lat="51.5074" data-lng="-0.1278" data-name="London, UK">London</button>
+                <button type="button" class="preset-chip" data-lat="48.8566" data-lng="2.3522" data-name="Paris, France">Paris</button>
+                <button type="button" class="preset-chip" data-lat="40.7128" data-lng="-74.0060" data-name="New York, USA">New York</button>
+                <button type="button" class="preset-chip" data-lat="35.6762" data-lng="139.6503" data-name="Tokyo, Japan">Tokyo</button>
+              </div>
+
+              <div id="map" class="map-box" aria-label="Interactive location picker map"></div>
+
+              <div class="coords-grid">
+                <div class="field">
+                  <label for="lat-input">Latitude</label>
+                  <input type="number" id="lat-input" step="0.0001" min="-90" max="90" value="44.4268" />
+                </div>
+                <div class="field">
+                  <label for="lng-input">Longitude</label>
+                  <input type="number" id="lng-input" step="0.0001" min="-180" max="180" value="26.1025" />
+                </div>
+              </div>
+            </section>
+
+            <!-- 02 Date & Time -->
+            <section class="control-card">
+              <div class="card-head">
+                <span class="step-label">02 / Date &amp; Time</span>
+                <button type="button" class="mini-action" id="now-btn">Set Tonight</button>
+              </div>
+
+              <div class="coords-grid">
+                <div class="field">
+                  <label for="date-input">Date</label>
+                  <input type="date" id="date-input" value="2026-12-11" />
+                </div>
+                <div class="field">
+                  <label for="time-input">Local Time</label>
+                  <input type="time" id="time-input" value="22:00" />
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="time-slider">Scrub Sky Rotation</label>
+                  <span class="mono-val" id="slider-time-readout">22:00</span>
+                </div>
+                <input
+                  type="range"
+                  id="time-slider"
+                  min="0"
+                  max="1435"
+                  step="5"
+                  value="1320"
+                />
+              </div>
+            </section>
+
+            <!-- 03 Poster Styling -->
+            <section class="control-card">
+              <div class="card-head">
+                <span class="step-label">03 / Poster Design</span>
+              </div>
+
+              <div class="theme-picker" role="radiogroup" aria-label="Poster color theme">
+                <button type="button" class="poster-theme-btn is-active" data-poster-theme="obsidian" role="radio" aria-checked="true">
+                  <span class="pt-swatch pt-swatch--obsidian"></span>
+                  <span>Obsidian</span>
+                </button>
+                <button type="button" class="poster-theme-btn" data-poster-theme="midnight" role="radio" aria-checked="false">
+                  <span class="pt-swatch pt-swatch--midnight"></span>
+                  <span>Midnight</span>
+                </button>
+                <button type="button" class="poster-theme-btn" data-poster-theme="light" role="radio" aria-checked="false">
+                  <span class="pt-swatch pt-swatch--light"></span>
+                  <span>Editorial Light</span>
+                </button>
+              </div>
+
+              <div class="field mt-14">
+                <label for="poster-title-input">Poster Title</label>
+                <textarea
+                  id="poster-title-input"
+                  rows="2"
+                  placeholder="UNDER THESE STARS"
+                >THE NIGHT SKY</textarea>
+              </div>
+
+              <div class="field mt-12">
+                <label for="poster-loc-input">Location Subtitle</label>
+                <input
+                  type="text"
+                  id="poster-loc-input"
+                  value="BUCHAREST, ROMANIA"
+                  placeholder="City, Country"
+                />
+              </div>
+
+              <div class="toggles-grid mt-14">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-lines" checked />
+                  <span>Constellations</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-labels" />
+                  <span>Star Names</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-grid" />
+                  <span>Celestial Grid</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-cardinals" checked />
+                  <span>N · E · S · W</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-border" checked />
+                  <span>Gallery Frame</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-coords" checked />
+                  <span>Date &amp; Coords</span>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <!-- Preview Column -->
+          <div class="preview-col">
+            <div class="preview-stage">
+              <div class="poster-frame">
+                <canvas
+                  id="sky-canvas"
+                  width="1120"
+                  height="1584"
+                  aria-label="Live star map poster preview"
+                ></canvas>
+              </div>
+
+              <div class="telemetry-bar">
+                <span id="telemetry-stars">Loading catalog…</span>
+                <span class="dot-sep">·</span>
+                <span id="telemetry-lst">LST —</span>
+                <span class="dot-sep">·</span>
+                <span id="telemetry-coords">44.4268° N, 26.1025° E</span>
+              </div>
+
+              <div class="export-row">
+                <button type="button" class="btn btn-primary" id="export-pdf-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M12 18v-6M9 15l3 3 3-3" />
+                  </svg>
+                  <span>Download Vector A4 PDF</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="export-png-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" x2="12" y1="15" y2="3" />
+                  </svg>
+                  <span>Download 300 DPI PNG</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="ns-footer">
+      <div class="ns-container footer-inner">
+        <span>Yale Bright Star Catalog · Stereographic Horizon Projection</span>
+        <div class="footer-links">
+          <a href="../index.html">Links</a>
+          <span aria-hidden="true">·</span>
+          <a href="../../index.html">t0ry003.me</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Leaflet Map & jsPDF Vector Export -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="./nightsky.js?v=2"></script>
+  </body>
+</html>

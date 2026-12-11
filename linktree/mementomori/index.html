@@ -1,253 +1,262 @@
 <!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Memento Mori — Life in Weeks</title>
+    <meta
+      name="description"
+      content="Memento Mori — a modern interactive life-in-weeks calendar."
+    />
+    <meta name="author" content="Rareș Olteanu" />
 
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>"28.12.2003" - "now"</title>
-    <meta name="description" content="Tory's links">
-    <meta name="author" content="Rares Olteanu C">
-    <meta name="description" content="The HTML5 Herald">
-    <link rel="icon" type="image/png" href="images/icon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Memento Mori — Life in Weeks" />
+    <meta
+      property="og:description"
+      content="A minimalist visual calendar of life measured in weeks."
+    />
+    <meta
+      property="og:url"
+      content="https://t0ry003.github.io/t0ry003.me/linktree/mementomori/"
+    />
 
-    <style type="text/css">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="./images/icon.png" />
 
-        @keyframes fadeIn {
-            from {opacity: 0;}
-            to {opacity: 1;}
-        }
+    <!-- Fonts (shared with portfolio & linktree) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-        @keyframes slideIn {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
+    <!-- Shared Theme Bootstrap -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var preferred =
+          saved ||
+          (window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark");
+        document.documentElement.setAttribute("data-theme", preferred);
+      })();
+    </script>
 
-        body {
-            animation-name: fadeIn;
-            animation-duration: 2s;
-            animation-timing-function: ease-in-out;
-            animation-fill-mode: forwards;
-        }
+    <link rel="stylesheet" href="./mementomori.css?v=2" />
+  </head>
 
-        :root {
-            --rows-per-rect: 10;
-            --cols-per-rect: 26;
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
 
-            --dark-gray: #000000;
-            --rect-gap: 10px;
-            --week-gap: 5px;
-            --week-size: 10px;
-        }
+    <!-- Sticky Header -->
+    <header class="mm-header" id="top">
+      <div class="container header-inner">
+        <div class="header-left">
+          <a href="../index.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            <span>Links</span>
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <a href="../../index.html" class="crumb-link">Portfolio</a>
+        </div>
 
-        @page {
-            size: A4 portrait;
-        }
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="toggle-custom-btn"
+            aria-expanded="false"
+            aria-controls="custom-panel"
+            title="Calculate for another date"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span class="btn-label-sm">Calculate Yours</span>
+          </button>
 
-        @media print {
-            .week-cell {
-                -webkit-print-color-adjust: exact;
-            }
-        }
+          <button
+            type="button"
+            class="icon-btn"
+            id="print-btn"
+            title="Print A4 Poster"
+            aria-label="Print A4 Poster"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+              <rect x="6" y="14" width="12" height="8" rx="1" />
+            </svg>
+            <span class="btn-label-sm">Print</span>
+          </button>
 
-        .title {
-            color: #000000;
-            text-align: center;
-            margin: 0px 0px 25px 0px;
-            font-size: 50px;
-            font-weight: 700;
-            font-family: 'Montserrat', sans-serif;
-            animation: slideIn 1s ease-in-out forwards;
-        }
+          <button
+            type="button"
+            class="icon-btn icon-btn--square"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+            title="Switch light / dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
 
-        #calendar {
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            width: 80%;
-            margin: 0 auto;
-            display: grid;
-            grid-gap: var(--rect-gap);
-            grid-template-columns: repeat(2, auto);
-            animation: fadeIn 3s ease-in-out forwards;
-        }
+    <main class="mm-main">
+      <div class="container">
+        <!-- Hero -->
+        <section class="mm-hero">
+          <div class="hero-top">
+            <div>
+              <div class="eyebrow-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+                </svg>
+                <span id="date-range-label">28.12.2003 — Now</span>
+              </div>
 
-        .rect-container {
-            display: grid;
-            grid-gap: var(--week-gap);
-            grid-template-columns: repeat(var(--cols-per-rect), auto);
-        }
+              <h1 class="mm-title">Memento Mori</h1>
+              <p class="mm-lead">
+                Every square represents a single week of life. Fifty-two weeks
+                make a row; ten rows form a decade.
+              </p>
+            </div>
 
-        .week-cell {
-            width: var(--week-size);
-            height: var(--week-size);
-            border: 1px solid #000000;
-        }
+            <!-- Horizon Selector -->
+            <div class="horizon-control">
+              <span class="control-label">Lifespan Horizon</span>
+              <div class="seg-group" role="radiogroup" aria-label="Life expectancy in years">
+                <button type="button" class="seg-btn is-active" data-years="75" aria-checked="true" role="radio">75y</button>
+                <button type="button" class="seg-btn" data-years="80" aria-checked="false" role="radio">80y</button>
+                <button type="button" class="seg-btn" data-years="85" aria-checked="false" role="radio">85y</button>
+                <button type="button" class="seg-btn" data-years="90" aria-checked="false" role="radio">90y</button>
+              </div>
+            </div>
+          </div>
 
-        /* Media queries for tablet and mobile screens */
-        @media only screen and (max-width: 768px) {
-            .calendar {
-                grid-template-columns: repeat(26, 1fr); /* Set to 26 columns for tablet screens */
-                grid-template-rows: repeat(160, 1fr); /* Set to 160 rows for tablet screens */
-            }
+          <!-- Optional Custom Date Drawer -->
+          <div class="custom-panel" id="custom-panel" hidden>
+            <div class="custom-inner">
+              <div class="custom-field">
+                <label for="bday-input">Birth Date</label>
+                <input type="date" id="bday-input" value="2003-12-28" max="2026-12-31" />
+              </div>
 
-            .week-cell {
-                font-size: 8px; /* Reduce font size for better mobile readability */
-                padding: 5px; /* Reduce padding for better mobile usability */
-            }
-        }
+              <div class="custom-actions">
+                <button type="button" class="btn btn-primary" id="apply-date-btn">
+                  Update Calendar
+                </button>
+                <button type="button" class="btn btn-secondary" id="reset-date-btn">
+                  Reset Default
+                </button>
+              </div>
+            </div>
+          </div>
 
-        /* Media queries for mobile screens */
-        @media only screen and (max-width: 480px) {
-            .grid {
-                grid-template-columns: repeat(13, 1fr); /* Set to 13 columns for mobile screens */
-                grid-template-rows: repeat(320, 1fr); /* Set to 320 rows for mobile screens */
-            }
+          <!-- Stats Bento Strip -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Weeks Lived</span>
+              <div class="stat-value" id="stat-lived">—</div>
+              <span class="stat-sub" id="stat-age-detail">—</span>
+            </div>
 
-            .checkbox {
-                font-size: 6px; /* Reduce font size for better mobile readability */
-                padding: 5px; /* Reduce padding for better mobile usability */
-            }
-        }
+            <div class="stat-card">
+              <span class="stat-label">Weeks Remaining</span>
+              <div class="stat-value" id="stat-remaining">—</div>
+              <span class="stat-sub" id="stat-total-detail">—</span>
+            </div>
 
-    </style>
-</head>
+            <div class="stat-card">
+              <span class="stat-label">Elapsed</span>
+              <div class="stat-value stat-value--accent" id="stat-percent">—</div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+            </div>
 
-<body>
+            <div class="stat-card">
+              <span class="stat-label">Current Position</span>
+              <div class="stat-value" id="stat-current">—</div>
+              <span class="stat-sub" id="stat-today">—</span>
+            </div>
+          </div>
+        </section>
 
-<div class="title">
-    MEMENTO MORI
-</div>
+        <!-- Calendar Card -->
+        <section class="calendar-card" aria-label="Life in weeks grid">
+          <div class="calendar-topbar">
+            <div class="legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-lived"></span>
+                <span>Lived</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-now"></span>
+                <span>Current Week</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-future"></span>
+                <span>Ahead</span>
+              </span>
+            </div>
 
-<!-- Will be filled by javascript later -->
-<div id="calendar"></div>
+            <div class="calendar-hint">
+              <span>26w + 26w per row · Hover any week to inspect</span>
+            </div>
+          </div>
 
-<script>
-    const rows_per_rect = get_css_variable('--rows-per-rect');
-    const cols_per_rect = get_css_variable('--cols-per-rect');
+          <div class="calendar-scroll">
+            <div id="calendar" class="calendar-decades"></div>
+          </div>
+        </section>
 
-    let calendar = document.getElementById("calendar");
+        <!-- Quote -->
+        <blockquote class="stoic-quote">
+          <p>
+            “It is not that we have a short time to live, but that we waste a
+            lot of it.”
+          </p>
+          <footer>— Seneca, <em>On the Shortness of Life</em></footer>
+        </blockquote>
+      </div>
+    </main>
 
-    const life_expectancy = 75;
-    let numDecades = Math.floor(life_expectancy / 10);
-    populate_calendar(numDecades);
+    <!-- Footer -->
+    <footer class="mm-footer">
+      <div class="container footer-inner">
+        <span>© 2026 Rareș Olteanu</span>
+        <div class="footer-links">
+          <a href="../index.html">Links</a>
+          <span aria-hidden="true">·</span>
+          <a href="../../index.html">t0ry003.me</a>
+        </div>
+      </div>
+    </footer>
 
-    fill_calendar("28/12/2003");
+    <!-- Floating Week Inspector Tooltip -->
+    <div class="week-tooltip" id="week-tooltip" role="tooltip" hidden>
+      <div class="tooltip-head">
+        <span class="tooltip-age" id="tt-age"></span>
+        <span class="tooltip-status" id="tt-status"></span>
+      </div>
+      <div class="tooltip-meta" id="tt-meta"></div>
+    </div>
 
-    /**
-     * Fill every week, counting from the given bday
-     * bday format: dd/mm/yyyy
-     */
-    function fill_calendar(bday) {
-        // convert from dd/mm/yy to mm/dd/yy
-        let [day, month, year] = bday.split("/");
-        bday = new Date(`${month}/${day}/${year}`);
-
-        let now = new Date();
-        let day_diff = (now - bday) / (1000 * 3600 * 24);
-
-        // 52*7 = 364: each year misses 1 day.
-        // adjusting this error
-        let years = Math.floor(day_diff / 365);
-        let remaining_weeks = Math.floor((day_diff % 365) / 7);
-
-        let num_weeks = years * 26 * 2 + remaining_weeks;
-
-        for (let week = 0; week < num_weeks; week++) {
-            paint_week(week);
-        }
-    }
-
-    /**
-     * Fill week cell
-     */
-    function paint_week(num) {
-        const week = document.getElementById(`week-${num}`);
-        if (week != null) {
-            week.style.backgroundColor = get_css_variable('--dark-gray');
-        }
-    }
-
-    /**
-     * Set week IDs
-     */
-    function set_ids(numDecades) {
-        const weeks_per_year = cols_per_rect * 2;
-        const weeks_per_decade = weeks_per_year * 10;
-
-        for (let decade = 0; decade < numDecades; decade++) {
-            const decade_weeks = decade * weeks_per_decade;
-            for (let rect = 0; rect < 2; rect++) {
-                const r = document.getElementById(`rect-${decade}-${rect}`);
-                const rect_weeks = rect * cols_per_rect;
-                r.childNodes.forEach((cell, index) => {
-                    let rect_rows = Math.floor(index / 26);
-                    let offset = index % cols_per_rect;
-                    let id = decade_weeks + rect_rows * weeks_per_year + rect_weeks + offset;
-                    cell.id = `week-${id}`;
-                });
-            }
-        }
-    }
-
-    /**
-     * Fill calendar with week cells
-     */
-    function populate_calendar(numDecades) {
-        for (let i = 0; i < numDecades; i++) {
-            spawn_decade(i);
-        }
-
-        set_ids(numDecades);
-    }
-
-    /**
-     * Instantiate 2 rectangles
-     */
-    function spawn_decade(decade) {
-        for (let i = 0; i < 2; i++) {
-            const rect = spawn_rectangle(rows_per_rect, cols_per_rect);
-            rect.id = `rect-${decade}-${i}`;
-            calendar.appendChild(rect);
-        }
-    }
-
-    /**
-     * Smaller set of cells
-     */
-    function spawn_rectangle(rows, cols) {
-
-        const rect = document.createElement("div");
-        rect.classList.add("rect-container");
-
-        for (let row = 0; row < rows; row++) {
-            for (let col = 0; col < cols; col++) {
-                rect.appendChild(spawn_cell());
-            }
-        }
-        return rect;
-    }
-
-    /**
-     * Cell: single week square
-     */
-    function spawn_cell() {
-        const div = document.createElement("div");
-        div.classList.add("week-cell");
-        return div;
-    }
-
-    /**
-     * wrapper to get CSS variables
-     */
-    function get_css_variable(name) {
-        return getComputedStyle(document.documentElement).getPropertyValue(name);
-    }
-</script>
-</body>
+    <script src="./mementomori.js?v=2"></script>
+  </body>
 </html>

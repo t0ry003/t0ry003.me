@@ -1,813 +1,952 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rares Olteanu · Resume</title>
+    <title>Rareș Olteanu — CAD Software Engineer &amp; AI Harness Engineer</title>
+    <meta
+      name="description"
+      content="CAD Software Engineer at Marvell & AI Harness Engineer. Building autonomous agentic harnesses, semiconductor IP onboarding automation, and internal engineering platforms."
+    />
 
-    <!--
-      - og meta tags
-    -->
-    <meta property="og:title" content="Rares Olteanu" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Rareș Olteanu — CAD Software Engineer & AI Harness Engineer"
+    />
+    <meta
+      property="og:description"
+      content="CAD Software Engineer at Marvell & AI Harness Engineer. Autonomous agentic harnesses, silicon IP onboarding automation, and Python/RHEL systems."
+    />
+    <meta property="og:url" content="https://t0ry003.github.io/t0ry003.me/" />
     <meta
       property="og:image"
       content="https://raw.githubusercontent.com/t0ry003/t0ry003.me/main/assets/images/og-media.png"
     />
-    <meta property="og:url" content="https://t0ry003.github.io/t0ry003.me/" />
-    <meta
-      property="og:description"
-      content="Python automation & AI tooling · CAD Engineer Intern @ Marvell"
-    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
-    <!--
-      - favicon
-    -->
+    <!-- Favicon -->
     <link
-      rel="shortcut icon"
+      rel="icon"
       href="./assets/images/avatar@2x.png"
-      type="image/x-icon"
+      type="image/png"
     />
 
-    <!--
-      - custom css link
-    -->
-    <link rel="stylesheet" href="./assets/css/style.css" />
-
-    <!--
-      - google font link
-    -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Theme bootstrap (prevents flash before paint) -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var preferred =
+          saved ||
+          (window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark");
+        document.documentElement.setAttribute("data-theme", preferred);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="./assets/css/style.css" />
   </head>
 
   <body>
-    <!--
-  - main
--->
+    <div class="ambient-bg" aria-hidden="true"></div>
 
-    <main>
-      <!--
-      - sidebar
-    -->
+    <!-- Top Navigation -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="Rareș Olteanu Home">
+          <img
+            src="./assets/images/avatar@2x.png"
+            alt=""
+            class="brand-avatar"
+            width="28"
+            height="28"
+          />
+          <span class="brand-name">Rareș Olteanu</span>
+        </a>
 
-      <aside class="sidebar" data-sidebar>
-        <div class="sidebar-info">
-          <figure class="avatar-box">
-            <img
-              src="./assets/images/avatar@2x.png"
-              alt="Rares Olteanu"
-              width="80"
-            />
-          </figure>
-
-          <div class="info-content">
-            <h1 class="name" title="Rares Olteanu">Rares Olteanu</h1>
-
-            <a href="./assets/cv/RaresOlteanu_Resume.pdf" target="_blank">
-              <p class="title">
-                <i class="fa fa-id-card-o"></i> &nbsp;Download CV
-              </p>
-            </a>
-          </div>
-
-          <button class="info_more-btn" data-sidebar-btn>
-            <span>Contacts</span>
-
-            <i class="fa-solid fa-chevron-down"></i>
-          </button>
-        </div>
-
-        <div class="sidebar-info_more">
-          <div class="sidebar-more-inner">
-            <div class="separator"></div>
-
-          <ul class="contacts-list">
-            <li class="contact-item">
-              <div class="icon-box">
-                <i class="fa-regular fa-envelope"></i>
-              </div>
-
-              <div class="contact-info">
-                <p class="contact-title">Email</p>
-
-                <a href="mailto:rarescolteanu@gmail.com" class="contact-link"
-                  >rarescolteanu@gmail.com</a
-                >
-              </div>
-            </li>
-
-            <!--        if u need it u got it ;)-->
-            <!--        <li class="contact-item">-->
-
-            <!--          <div class="icon-box">-->
-            <!--            <i class="fa-solid fa-mobile-screen-button"></i>-->
-            <!--          </div>-->
-
-            <!--          <div class="contact-info">-->
-            <!--            <p class="contact-title">Phone</p>-->
-
-            <!--            <a href="tel:+40748122806" class="contact-link">+40 748 122 806</a>-->
-            <!--          </div>-->
-
-            <!--        </li>-->
-
-            <li class="contact-item">
-              <div class="icon-box">
-                <i class="fa-regular fa-calendar-days"></i>
-              </div>
-
-              <div class="contact-info">
-                <p class="contact-title">Birthday</p>
-
-                <time datetime="2003-12-28">December 28, 2003</time>
-              </div>
-            </li>
-
-            <li class="contact-item">
-              <div class="icon-box">
-                <i class="fa-solid fa-location-dot"></i>
-              </div>
-
-              <div class="contact-info">
-                <p class="contact-title">Location</p>
-
-                <address>Bucharest, Romania</address>
-              </div>
-            </li>
-          </ul>
-
-          <div class="separator"></div>
-
-          <ul class="social-list">
-            <!--                linkedin button-->
-            <li class="social-item">
-              <a
-                href="https://www.linkedin.com/in/rares-olteanu"
-                class="social-link"
-                target="_blank"
-              >
-                <i class="fa-brands fa-linkedin"></i>
-                <span class="social-label">LinkedIn</span>
-              </a>
-            </li>
-
-            <li class="social-item">
-              <a
-                href="https://github.com/t0ry003"
-                class="social-link"
-                target="_blank"
-              >
-                <i class="fa-brands fa-github"></i>
-                <span class="social-label">GitHub</span>
-              </a>
-            </li>
-
-            <li class="social-item">
-              <a href="./linktree/index.html" class="social-link">
-                <i class="fa-solid fa-link"></i>
-                <span class="social-label">Link Tree</span>
-              </a>
-            </li>
-          </ul>
-          </div>
-        </div>
-      </aside>
-
-      <!--
-      - main-content
-    -->
-
-      <div class="main-content">
-        <!--
-          - navbar
-        -->
-
-        <nav class="navbar">
-          <ul class="navbar-list">
-            <li class="navbar-item">
-              <button class="navbar-link active" data-nav-link>About</button>
-            </li>
-
-            <li class="navbar-item">
-              <button class="navbar-link" data-nav-link>Resume</button>
-            </li>
-
-            <li class="navbar-item">
-              <button class="navbar-link" data-nav-link>Portfolio</button>
-            </li>
-          </ul>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#focus" class="nav-link" data-section="focus">Focus</a>
+          <a href="#experience" class="nav-link" data-section="experience">Experience</a>
+          <a href="#projects" class="nav-link" data-section="projects">Projects</a>
+          <a href="#stack" class="nav-link" data-section="stack">Stack</a>
+          <a href="#contact" class="nav-link" data-section="contact">Contact</a>
         </nav>
 
-        <!--
-          - about
-        -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn cmd-trigger"
+            id="cmd-open"
+            aria-label="Open quick command menu"
+            title="Quick Actions (⌘K)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <kbd>⌘K</kbd>
+          </button>
 
-        <article class="about active" data-page="about">
-          <header>
-            <h2 class="h2 article-title">About me</h2>
-          </header>
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+            title="Switch light / dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
 
-          <section class="about-text">
-            <p>
-              &nbsp;&nbsp;👋🏻 I'm a 22-year-old engineer from Bucharest,
-              Romania, finishing my degree in Electronics and
-              Telecommunications at the Politehnica University of Bucharest this
-              year. These days I work at Marvell as a CAD Engineer Intern, where
-              most of my work is building automation and AI tooling for the IP
-              onboarding flow. I spend my time mainly in Python and Django on
-              Linux, and I've been writing C++ since my first university
-              projects. I like taking slow, manual work and turning it into
-              something that runs on its own.
-            </p>
+    <main>
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-content">
+              <div class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>CAD Engineer @ Marvell</span>
+                <span class="pill-sep" aria-hidden="true">·</span>
+                <span class="pill-loc">Bucharest, RO</span>
+              </div>
 
-            <p>
-              &nbsp;&nbsp;You can reach me by email or through the links in the
-              left panel (there's a Link Tree too). I'm wrapping up school and
-              looking for a role where I can build Python automation and AI
-              tooling, so if you have something in mind I'd be glad to talk.
-            </p>
-          </section>
+              <h1 class="hero-title">
+                Rareș Olteanu
+                <span class="hero-subtitle"
+                  >CAD Software Engineer &amp; AI Harness Engineer.</span
+                >
+              </h1>
 
-          <!--
-              - services
-            -->
+              <p class="hero-lead">
+                I build autonomous agentic AI harnesses, semiconductor IP
+                onboarding automation, and internal engineering platforms on Red
+                Hat Enterprise Linux — turning multi-hour manual engineering
+                workflows into deterministic, unattended software.
+              </p>
 
-          <section class="service">
-            <h3 class="h3 service-title">What i'm doing</h3>
+              <div class="hero-cta">
+                <a href="#projects" class="btn btn-primary">
+                  <span>Selected Work</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7" />
+                  </svg>
+                </a>
+                <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+                <a
+                  href="./assets/cv/RaresOlteanu_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost"
+                >
+                  <span>Resume PDF</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
 
-            <ul class="service-list">
-              <li class="service-item">
-                <div class="service-icon-box">
-                  <img
-                    src="./assets/images/python.svg"
-                    class="service-icon-filter"
-                    alt="python icon"
-                    width="40"
-                  />
-                </div>
+              <div class="hero-links" aria-label="Social links">
+                <a
+                  href="https://github.com/t0ry003"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-chip"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                  </svg>
+                  <span>GitHub</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/rares-olteanu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-chip"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                  </svg>
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href="https://x.com/RaresOlteanu03"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-chip"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                  <span>@RaresOlteanu03</span>
+                </a>
+                <a href="./linktree/index.html" class="social-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                  <span>Linktree</span>
+                </a>
+              </div>
+            </div>
 
-                <div class="service-content-box">
-                  <h4 class="h4 service-item-title">Python &amp; Django</h4>
-
-                  <p class="service-item-text">
-                    Python is what I work in day to day. I use Django mostly on
-                    the front-end side, building the HTML and page layouts in
-                    its template format, and I lean on pandas and NumPy when
-                    there's data to work through. At Marvell most of that goes
-                    into automation around the IP onboarding flow, from scripts
-                    that enforce our internal rules to the parts that tie the
-                    whole process together.
-                  </p>
-                </div>
-              </li>
-
-              <li class="service-item">
-                <div class="service-icon-box">
-                  <img
-                    src="./assets/images/linux.svg"
-                    class="service-icon-filter"
-                    alt="linux icon"
-                    width="40"
-                  />
-                </div>
-
-                <div class="service-content-box">
-                  <h4 class="h4 service-item-title">Linux (Red Hat)</h4>
-
-                  <p class="service-item-text">
-                    Most of my work runs on Red Hat Enterprise Linux, so I'm at
-                    home in the shell: scripting, managing files and
-                    permissions, working out why something broke, and keeping
-                    automation running on remote machines. I've also set up the
-                    usual web and database stack (Nginx, PostgreSQL) on my own
-                    servers.
-                  </p>
-                </div>
-              </li>
-
-              <li class="service-item">
-                <div class="service-icon-box">
-                  <img
-                    src="./assets/images/github.svg"
-                    class="service-icon-filter"
-                    alt="github icon"
-                    width="40"
-                  />
-                </div>
-
-                <div class="service-content-box">
-                  <h4 class="h4 service-item-title">GitHub</h4>
-
-                  <p class="service-item-text">
-                    I use Git and GitHub for everything I build: branches,
-                    merges, sorting out conflicts, code review, and issue
-                    tracking. Most of my personal projects live there, and I try
-                    to keep them documented well enough that someone else could
-                    pick them up.
-                  </p>
-                </div>
-              </li>
-
-              <li class="service-item">
-                <div class="service-icon-box">
-                  <img
-                    class="service-icon-filter"
-                    src="./assets/images/cplusplus.svg"
-                    alt="cpp icon"
-                    width="40"
-                  />
-                </div>
-
-                <div class="service-content-box">
-                  <h4 class="h4 service-item-title">C++</h4>
-
-                  <p class="service-item-text">
-                    C++ was my first serious language, picked up through
-                    university projects and a lot of algorithm and
-                    data-structure work. I'm comfortable with modern C++, and I
-                    still reach for it when I want to stay close to the metal.
-                  </p>
-                </div>
-              </li>
-
-              <li class="service-item">
-                <div class="service-icon-box">
-                  <img
-                    src="./assets/images/pcb-board.svg"
-                    class="service-icon-filter"
-                    alt="pcb icon"
-                    width="40"
-                  />
-                </div>
-
-                <div class="service-content-box">
-                  <h4 class="h4 service-item-title">PCB Design</h4>
-
-                  <p class="service-item-text">
-                    I studied schematic and PCB design through my electronics
-                    degree, and I can take a board from schematic to layout to
-                    Gerber files for manufacturing in OrCAD Capture, PCB Editor,
-                    and Altium. That includes multilayer boards and routing with
-                    signal integrity in mind.
-                  </p>
-                </div>
-              </li>
-
-              <a
-                href="https://www.credly.com/badges/51684270-af11-498d-96a0-5b9c9971f50b/public_url"
-                target="_blank"
-              >
-                <li class="service-item">
-                  <div class="service-icon-box">
-                    <img
-                      src="./assets/images/ccna-introduction-to-networks.svg"
-                      class="service-icon-filter"
-                      alt="CCNA icon"
-                      width="40"
-                    />
-                  </div>
-
-                  <div class="service-content-box">
-                    <h4 class="h4 service-item-title">CCNA</h4>
-
-                    <p class="service-item-text">
-                      ✅ CCNA 1: Introduction to Networks<br /><br />
-                      ⭕ CCNA 2: Switching, Routing, and Wireless Essentials<br /><br />
-                      ⭕ CCNA 3: Enterprise Networking, Security, and
-                      Automation<br /><br />
-                      ⭕ CCNA 4: Network Access
-                    </p>
-                  </div>
-                </li>
-              </a>
-
-              <li class="service-item">
-                <div class="service-icon-box">
-                  <img
-                    src="./assets/images/jb_beam.svg"
-                    alt="jetbrains icon"
-                    width="60"
-                  />
-                </div>
-
-                <div class="service-content-box">
-                  <h4 class="h4 service-item-title">JetBrains</h4>
-
-                  <p class="service-item-text">
-                    JetBrains IDEs are my main tools: PyCharm for Python, CLion
-                    for C++, and IntelliJ when I need it. I've leaned on them
-                    since university, and they're where I'm quickest at writing,
-                    debugging, and refactoring.
-                  </p>
-                </div>
-              </li>
-            </ul>
-          </section>
-
-          <!--
-              - testimonials modal
-            -->
-
-          <div class="modal-container" data-modal-container>
-            <div class="overlay" data-overlay></div>
-
-            <section class="testimonials-modal">
-              <button class="modal-close-btn" data-modal-close-btn></button>
-
-              <div class="modal-img-wrapper">
-                <figure class="modal-avatar-box">
+            <div class="hero-visual">
+              <div class="portrait-card">
+                <div class="portrait-ring">
                   <img
                     src="./assets/images/avatar@2x.png"
-                    alt="test"
-                    data-modal-img
+                    alt="Rareș Olteanu"
+                    class="portrait-img"
+                    width="180"
+                    height="180"
                   />
-                </figure>
-
-                <img src="./assets/images/icon-quote.svg" alt="quote icon" />
-              </div>
-
-              <div class="modal-content">
-                <h4 class="h3 modal-title" data-modal-title></h4>
-
-                <time datetime="2023-01-01">1</time>
-
-                <div data-modal-text>
-                  <p></p>
+                </div>
+                <div class="portrait-meta">
+                  <div class="meta-row">
+                    <span class="meta-label">Role</span>
+                    <span class="meta-value">CAD Software Engineer</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label">Specialty</span>
+                    <span class="meta-value">Agentic AI Harnesses</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label">Company</span>
+                    <span class="meta-value">Marvell Technology</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label">Degree</span>
+                    <span class="meta-value">B.Eng. UPB ETTI ’26</span>
+                  </div>
                 </div>
               </div>
-            </section>
+            </div>
           </div>
-        </article>
 
-        <!--
-          - resume
-        -->
+          <!-- Impact Strip -->
+          <div class="metrics-strip">
+            <div class="metric-item">
+              <div class="metric-value">2–3h → ~1h</div>
+              <div class="metric-label">
+                Unattended IP onboarding per block via custom agentic AI harness
+              </div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">2–3d → On-demand</div>
+              <div class="metric-label">
+                Automated Jira &amp; onboarding intelligence reporting pipeline
+              </div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">EDA + AI + Linux</div>
+              <div class="metric-label">
+                Bridging silicon design automation with modern AI systems on RHEL
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <article class="resume" data-page="resume">
-          <header>
-            <h2 class="h2 article-title">Resume</h2>
-          </header>
+      <!-- Focus / Niche Section -->
+      <section class="section" id="focus">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">01 / Focus</span>
+            <h2 class="section-title">Focused on high-leverage automation.</h2>
+            <p class="section-desc">
+              My engineering work sits at the intersection of agentic AI
+              tooling, semiconductor CAD software, and reliable systems
+              infrastructure.
+            </p>
+          </div>
 
-          <section class="timeline">
-            <div class="title-wrapper">
-              <div class="icon-box">
-                <i class="fa-solid fa-building-columns"></i>
+          <div class="bento-grid bento-3">
+            <article class="card spotlight-card">
+              <div class="card-icon accent-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <h3 class="card-title">AI Harness Engineering</h3>
+              <p class="card-text">
+                Architecting autonomous agentic harnesses, tool-use loops,
+                structured evaluation, and context-recovery pipelines that turn
+                multi-hour manual engineering tasks into reliable unattended
+                runs.
+              </p>
+              <div class="tag-row">
+                <span class="tag">Agentic Loops</span>
+                <span class="tag">Tool Orchestration</span>
+                <span class="tag">Evaluators</span>
+              </div>
+            </article>
+
+            <article class="card spotlight-card">
+              <div class="card-icon accent-sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <rect x="9" y="9" width="6" height="6" rx="1" />
+                  <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                </svg>
+              </div>
+              <h3 class="card-title">Semiconductor CAD Software</h3>
+              <p class="card-text">
+                Building EDA &amp; silicon IP onboarding software — automated
+                rule enforcement, vendor defect screening, and internal web
+                platforms for physical-design teams
+                <em>(software engineering, not AutoCAD)</em>.
+              </p>
+              <div class="tag-row">
+                <span class="tag">IP Onboarding</span>
+                <span class="tag">Python &amp; Django</span>
+                <span class="tag">RHEL</span>
+              </div>
+            </article>
+
+            <article class="card spotlight-card">
+              <div class="card-icon accent-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5" />
+                  <line x1="12" x2="20" y1="19" y2="19" />
+                </svg>
+              </div>
+              <h3 class="card-title">Systems &amp; Developer Tooling</h3>
+              <p class="card-text">
+                Shipping dependable tools end to end — from production Python
+                CLIs, Textual TUIs, and zero-copy filesystem utilities to
+                Next.js/TypeScript web platforms and Linux server automation.
+              </p>
+              <div class="tag-row">
+                <span class="tag">CLI / TUI</span>
+                <span class="tag">Next.js &amp; TS</span>
+                <span class="tag">Linux &amp; Docker</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experience & Education Section -->
+      <section class="section" id="experience">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">02 / Experience</span>
+            <h2 class="section-title">Experience &amp; Education</h2>
+          </div>
+
+          <div class="timeline">
+            <article class="timeline-card spotlight-card">
+              <div class="timeline-head">
+                <div>
+                  <div class="timeline-role-row">
+                    <h3 class="timeline-role">CAD Engineer</h3>
+                    <span class="company-badge">Marvell Technology</span>
+                  </div>
+                  <p class="timeline-sub">
+                    Semiconductor CAD Onboarding &amp; AI Automation · Bucharest, Romania
+                  </p>
+                </div>
+                <span class="timeline-date">Jun 2025 — Present</span>
               </div>
 
-              <h3 class="h3">Education</h3>
-            </div>
-
-            <ol class="timeline-list">
-              <li class="timeline-item">
-                <h4 class="h4 timeline-item-title">
-                  Politehnica University of Bucharest - ETTI
-                </h4>
-
-                <span>2022 - 2026</span>
-
-                <p class="timeline-text">
-                  I'm finishing my degree at the Faculty of Electronics,
-                  Telecommunications and Information Technology (ETTI) at the
-                  Politehnica University of Bucharest, graduating this year. The
-                  program covers embedded programming, PCB design, and a broad
-                  base across electronics.
-                </p>
-              </li>
-
-              <li class="timeline-item">
-                <h4 class="h4 timeline-item-title">
-                  Alexandru Odobescu National College
-                </h4>
-
-                <span>2018 - 2022</span>
-
-                <p class="timeline-text">
-                  I studied mathematics and informatics at Alexandru Odobescu
-                  National College for 4 years, after which I took the
-                  Bachelor's degree exam
-                </p>
-              </li>
-            </ol>
-          </section>
-
-          <section class="timeline">
-            <div class="title-wrapper">
-              <div class="icon-box">
-                <i class="fa-solid fa-laptop-code"></i>
-              </div>
-
-              <h3 class="h3">Experience</h3>
-            </div>
-
-            <ol class="timeline-list">
-              <li class="timeline-item">
-                <h4 class="h4 timeline-item-title">
-                  CAD Engineer Intern, Marvell
-                </h4>
-
-                <span>Jun 2025 - Present</span>
-
-                <p class="timeline-text">
-                  I work with the CAD onboarding team, making sure the IP blocks
-                  our physical-design teams build on come in clean: no vendor
-                  bugs or mistakes, and everything following Marvell's rules for
-                  folder structure, naming, and the checks each IP has to
-                  pass.<br /><br />
-                  To take the manual work out of that, I built an agentic AI
-                  harness that runs the whole onboarding flow end to end on
-                  Marvell's internal AI. What used to be 2-3 hours of hands-on
-                  work and checks per IP now runs unattended in about an hour. I
-                  also rebuilt our weekly Jira reporting: it used to take 2-3
-                  days of feeding tickets to the AI by hand and cleaning up
-                  patchy output, and now an automated report pulls the tickets
-                  (IP onboarding included) over any time window and digs real
-                  detail out of vague, half-filled ones on its own. It's all
-                  Python and Django on Red Hat Linux.
-                </p>
-              </li>
-
-              <li class="timeline-item">
-                <h4 class="h4 timeline-item-title">Personal projects</h4>
-
-                <span>2014 - Present</span>
-
-                <p class="timeline-text">
-                  I build projects and small apps, some for myself and some for
-                  other people. A lot of them are public on my GitHub, a few are
-                  private. They're how I keep learning and how I've grown as an
-                  engineer outside of school and work.
-                </p>
-              </li>
-            </ol>
-          </section>
-
-          <section class="skill">
-            <h3 class="h3 skills-title">My skills</h3>
-
-            <ul class="skills-list content-card">
-              <li class="skills-item">
-                <div class="title-wrapper">
-                  <h5 class="h5">Python</h5>
-                  <data value="90">90%</data>
-                </div>
-
-                <div class="skill-progress-bg">
-                  <div class="skill-progress-fill" style="width: 90%"></div>
-                </div>
-              </li>
-
-              <li class="skills-item">
-                <div class="title-wrapper">
-                  <h5 class="h5">AI / LLM tooling</h5>
-                  <data value="80">80%</data>
-                </div>
-
-                <div class="skill-progress-bg">
-                  <div class="skill-progress-fill" style="width: 80%"></div>
-                </div>
-              </li>
-
-              <li class="skills-item">
-                <div class="title-wrapper">
-                  <h5 class="h5">Linux (Red Hat)</h5>
-                  <data value="82">82%</data>
-                </div>
-
-                <div class="skill-progress-bg">
-                  <div class="skill-progress-fill" style="width: 82%"></div>
-                </div>
-              </li>
-
-              <li class="skills-item">
-                <div class="title-wrapper">
-                  <h5 class="h5">Django</h5>
-                  <data value="75">75%</data>
-                </div>
-
-                <div class="skill-progress-bg">
-                  <div class="skill-progress-fill" style="width: 75%"></div>
-                </div>
-              </li>
-
-              <li class="skills-item">
-                <div class="title-wrapper">
-                  <h5 class="h5">C++</h5>
-                  <data value="70">70%</data>
-                </div>
-
-                <div class="skill-progress-bg">
-                  <div class="skill-progress-fill" style="width: 70%"></div>
-                </div>
-              </li>
-            </ul>
-          </section>
-        </article>
-
-        <!--
-          - portfolio
-        -->
-
-        <article class="portfolio" data-page="portfolio">
-          <header>
-            <h2 class="h2 article-title">Portfolio</h2>
-          </header>
-
-          <section class="projects">
-            <ul class="filter-list">
-              <li class="filter-item">
-                <button class="active" data-filter-btn>All</button>
-              </li>
-
-              <li class="filter-item">
-                <button data-filter-btn>Python</button>
-              </li>
-
-              <li class="filter-item">
-                <button data-filter-btn>C++</button>
-              </li>
-
-              <li class="filter-item">
-                <button data-filter-btn>PHP</button>
-              </li>
-            </ul>
-
-            <div class="filter-select-box">
-              <button class="filter-select" data-select>
-                <div class="select-value" data-selecct-value>
-                  Select category
-                </div>
-
-                <div class="select-icon">
-                  <i class="fa-solid fa-angles-down"></i>
-                </div>
-              </button>
-
-              <ul class="select-list">
-                <li class="select-item">
-                  <button data-select-item>All</button>
+              <ul class="impact-list">
+                <li>
+                  Own automation and verification software for the
+                  <strong>silicon IP onboarding pipeline</strong>, ensuring
+                  incoming IP blocks pass strict folder structure, naming, and
+                  quality checks before reaching physical-design teams.
                 </li>
-
-                <li class="select-item">
-                  <button data-select-item>Python</button>
+                <li>
+                  Designed and shipped an
+                  <strong>end-to-end agentic AI harness</strong> on Marvell’s
+                  internal AI infrastructure that runs the onboarding workflow
+                  unattended — cutting hands-on effort from
+                  <strong>2–3 hours per IP down to ~1 hour automated</strong>.
                 </li>
-
-                <li class="select-item">
-                  <button data-select-item>C++</button>
+                <li>
+                  Re-engineered weekly Jira &amp; IP onboarding reporting into
+                  an automated intelligence pipeline that queries arbitrary time
+                  windows and extracts structured detail from incomplete
+                  tickets, replacing <strong>2–3 days of manual curation</strong>.
                 </li>
-
-                <li class="select-item">
-                  <button data-select-item>PHP</button>
+                <li>
+                  Build and maintain Python &amp; Django engineering tools and
+                  shell automation running on
+                  <strong>Red Hat Enterprise Linux (RHEL)</strong>.
                 </li>
               </ul>
+
+              <div class="tag-row">
+                <span class="tag">Python</span>
+                <span class="tag">Django</span>
+                <span class="tag">Agentic AI Harnesses</span>
+                <span class="tag">Red Hat Linux</span>
+                <span class="tag">Jira Automation</span>
+                <span class="tag">EDA / IP Onboarding</span>
+              </div>
+            </article>
+
+            <article class="timeline-card timeline-card--compact spotlight-card">
+              <div class="timeline-head">
+                <div>
+                  <div class="timeline-role-row">
+                    <h3 class="timeline-role">
+                      B.Eng. in Electronics, Telecommunications &amp; IT
+                    </h3>
+                    <span class="company-badge company-badge--muted"
+                      >Politehnica University of Bucharest · ETTI</span
+                    >
+                  </div>
+                  <p class="timeline-sub">
+                    Graduated 2026 · Bachelor’s Thesis:
+                    <a
+                      href="https://github.com/t0ry003/HomeForge"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-link"
+                      >HomeForge</a
+                    >
+                    (Self-Hosted DIY IoT &amp; Energy Control Plane)
+                  </p>
+                </div>
+                <span class="timeline-date">2022 — 2026</span>
+              </div>
+              <p class="card-text">
+                Built a deep engineering foundation across modern C++, embedded
+                systems (STM32/ESP32), computer networking, and multilayer PCB
+                design — giving me hardware-level context for semiconductor
+                software engineering.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects Section -->
+      <section class="section" id="projects">
+        <div class="container">
+          <div class="section-header section-header--split">
+            <div>
+              <span class="section-eyebrow">03 / Projects</span>
+              <h2 class="section-title">Selected Engineering Work</h2>
+              <p class="section-desc">
+                Open-source tools, platforms, and systems built outside of work.
+              </p>
             </div>
 
-            <ul class="project-list">
-              <li
-                class="project-item active"
-                data-filter-item
-                data-category="python"
-              >
-                <a href="https://github.com/t0ry003/GoodChess" target="_blank">
-                  <figure class="project-img">
-                    <div class="project-item-icon-box">
-                      <i class="fa-solid fa-eye"></i>
-                    </div>
+            <div class="filter-bar" role="tablist" aria-label="Filter projects">
+              <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">
+                All
+              </button>
+              <button type="button" class="filter-btn" data-filter="automation" role="tab" aria-selected="false">
+                Automation &amp; CLI
+              </button>
+              <button type="button" class="filter-btn" data-filter="fullstack" role="tab" aria-selected="false">
+                Full-Stack &amp; IoT
+              </button>
+              <button type="button" class="filter-btn" data-filter="embedded" role="tab" aria-selected="false">
+                Embedded
+              </button>
+            </div>
+          </div>
 
+          <div class="projects-grid">
+            <!-- HomeForge -->
+            <article class="project-card spotlight-card" data-category="fullstack">
+              <div class="project-top">
+                <div class="project-identity">
+                  <div class="project-logo-holder">
                     <img
-                      src="https://socialify.git.ci/t0ry003/GoodChess/image?font=Raleway&forks=1&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FGoodChess%2Frefs%2Fheads%2Fmaster%2FDocumentation%2Ficon-rm.png&name=1&owner=1&pattern=Overlapping%20Hexagons&stargazers=1&theme=Auto"
-                      alt="Chess Game"
+                      src="https://raw.githubusercontent.com/t0ry003/HomeForge/master/logos/favicon/favicon.svg"
+                      alt="HomeForge logo"
+                      width="28"
+                      height="28"
                       loading="lazy"
                     />
-                  </figure>
-
-                  <h3 class="project-title">GoodChess</h3>
-
-                  <p class="project-category">Python - GitHub</p>
+                  </div>
+                  <div>
+                    <div class="project-title-row">
+                      <h3 class="project-title">HomeForge</h3>
+                      <span class="project-badge">B.Eng. Thesis ’26</span>
+                    </div>
+                    <p class="project-tagline">
+                      Self-hosted DIY IoT &amp; smart home control plane
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://github.com/t0ry003/HomeForge"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-ext"
+                  aria-label="Open HomeForge on GitHub"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
                 </a>
-              </li>
+              </div>
 
-              <li
-                class="project-item active"
-                data-filter-item
-                data-category="python"
-              >
+              <p class="card-text">
+                Vendor-free smart home platform featuring zero-config mDNS ESP32
+                onboarding, live solar power-flow diagrams, interactive React
+                Flow network topology, JWT RBAC, and a drag-and-drop visual
+                device builder.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">Next.js 16</span>
+                <span class="tag">React 19</span>
+                <span class="tag">TypeScript</span>
+                <span class="tag">Django 5</span>
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">MQTT</span>
+                <span class="tag">Docker</span>
+              </div>
+            </article>
+
+            <!-- Kodi Media Organizer -->
+            <article class="project-card spotlight-card" data-category="automation">
+              <div class="project-top">
+                <div class="project-identity">
+                  <div class="project-logo-holder">
+                    <img
+                      src="https://raw.githubusercontent.com/t0ry003/kodi-media-organizer-app/main/assets/icon.svg"
+                      alt="Kodi Media Organizer logo"
+                      width="28"
+                      height="28"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div>
+                    <div class="project-title-row">
+                      <h3 class="project-title">Kodi Media Organizer</h3>
+                      <span class="project-badge">Cross-Platform</span>
+                    </div>
+                    <p class="project-tagline">
+                      Zero-space APFS &amp; NTFS hardlink engine + TUI
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://github.com/t0ry003/kodi-media-organizer-app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-ext"
+                  aria-label="Open Kodi Media Organizer on GitHub"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
+
+              <p class="card-text">
+                Automated torrent-to-Kodi media organizer using POSIX/NTFS
+                hardlinks with zero duplicated bytes, a Dark Slate Textual TUI,
+                macOS LaunchAgent auto-sync, external-SSD orphan
+                circuit-breakers, and a 108-test suite.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">Python 3.15</span>
+                <span class="tag">uv</span>
+                <span class="tag">Textual TUI</span>
+                <span class="tag">APFS / NTFS</span>
+                <span class="tag">pytest</span>
+                <span class="tag">JSON-RPC</span>
+              </div>
+            </article>
+
+            <!-- YoutubePlayListDL -->
+            <article class="project-card spotlight-card" data-category="automation">
+              <div class="project-top">
+                <div class="project-identity">
+                  <div class="project-logo-holder">
+                    <img
+                      src="https://raw.githubusercontent.com/t0ry003/YoutubePlayListDL/main/images/youtubedownloadicon.png"
+                      alt="YoutubePlayListDL logo"
+                      width="28"
+                      height="28"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div>
+                    <div class="project-title-row">
+                      <h3 class="project-title">YoutubePlayListDL</h3>
+                      <span class="project-badge">8 ★ GitHub</span>
+                    </div>
+                    <p class="project-tagline">
+                      High-speed YouTube playlist MP3 extractor
+                    </p>
+                  </div>
+                </div>
                 <a
                   href="https://github.com/t0ry003/YoutubePlayListDL"
                   target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-ext"
+                  aria-label="Open YoutubePlayListDL on GitHub"
                 >
-                  <figure class="project-img">
-                    <div class="project-item-icon-box">
-                      <i class="fa-solid fa-eye"></i>
-                    </div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
 
+              <p class="card-text">
+                Lightweight Python &amp; FFmpeg automation utility engineered
+                for speed and low system overhead when batch-extracting YouTube
+                playlists and individual tracks for offline use.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">Python</span>
+                <span class="tag">FFmpeg</span>
+                <span class="tag">CLI Automation</span>
+              </div>
+            </article>
+
+            <!-- SmartDash -->
+            <article class="project-card spotlight-card" data-category="fullstack">
+              <div class="project-top">
+                <div class="project-identity">
+                  <div class="project-logo-holder">
                     <img
-                      src="https://socialify.git.ci/t0ry003/YoutubePlayListDL/image?font=Raleway&forks=1&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FYoutubePlayListDL%2Fmain%2Fimages%2Fyoutubedownloadicon.png&name=1&owner=1&pattern=Formal+Invitation&stargazers=1&theme=Dark"
-                      alt="YouTube MP3 Downloader"
+                      src="https://raw.githubusercontent.com/t0ry003/SmartDash/master/static/images/Icon.png"
+                      alt="SmartDash logo"
+                      width="28"
+                      height="28"
                       loading="lazy"
                     />
-                  </figure>
-
-                  <h3 class="project-title">YouTube Music Downloader</h3>
-
-                  <p class="project-category">Python - GitHub</p>
-                </a>
-              </li>
-
-              <li
-                class="project-item active"
-                data-filter-item
-                data-category="php"
-              >
+                  </div>
+                  <div>
+                    <div class="project-title-row">
+                      <h3 class="project-title">SmartDash</h3>
+                      <span class="project-badge">4 ★ GitHub</span>
+                    </div>
+                    <p class="project-tagline">
+                      Modular edge smart-home dashboard
+                    </p>
+                  </div>
+                </div>
                 <a
-                  href="https://github.com/t0ry003/Cinema-Panel"
+                  href="https://github.com/t0ry003/SmartDash"
                   target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-ext"
+                  aria-label="Open SmartDash on GitHub"
                 >
-                  <figure class="project-img">
-                    <div class="project-item-icon-box">
-                      <i class="fa-solid fa-eye"></i>
-                    </div>
-
-                    <img
-                      src="https://socialify.git.ci/t0ry003/Cinema-Panel/image?font=Raleway&forks=1&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FCinema-Panel%2Frefs%2Fheads%2Fmaster%2FzDEMO%2Fcinema_panel_logo.png&name=1&owner=1&pattern=Diagonal+Stripes&stargazers=1&theme=Auto"
-                      alt="Cinema Management"
-                      loading="lazy"
-                    />
-                  </figure>
-
-                  <h3 class="project-title">Cinema Panel</h3>
-
-                  <p class="project-category">PHP - MySQL - GitHub</p>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
                 </a>
-              </li>
+              </div>
 
-              <li
-                class="project-item active"
-                data-filter-item
-                data-category="c++"
-              >
+              <p class="card-text">
+                Minimalist web dashboard designed to monitor and control smart
+                home devices with low resource footprint on a Raspberry Pi or
+                repurposed home server.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">Python</span>
+                <span class="tag">Flask</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">Raspberry Pi</span>
+              </div>
+            </article>
+
+            <!-- STM32 Sound Visualizer -->
+            <article class="project-card spotlight-card" data-category="embedded">
+              <div class="project-top">
+                <div class="project-identity">
+                  <div class="project-logo-holder project-logo-holder--svg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="project-title-row">
+                      <h3 class="project-title">STM32 Sound Visualizer</h3>
+                      <span class="project-badge">Embedded C++</span>
+                    </div>
+                    <p class="project-tagline">
+                      Real-time analog audio meter on STM32F103C8T6
+                    </p>
+                  </div>
+                </div>
                 <a
-                  href="https://github.com/t0ry003/Joystick-Crosshair-1088BS-LED-Matrix"
+                  href="https://github.com/t0ry003/voice_amplitude_detector_stm32"
                   target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-ext"
+                  aria-label="Open STM32 Sound Visualizer on GitHub"
                 >
-                  <figure class="project-img">
-                    <div class="project-item-icon-box">
-                      <i class="fa-solid fa-eye"></i>
-                    </div>
-
-                    <img
-                      src="https://socialify.git.ci/t0ry003/Joystick-Crosshair-1088BS-LED-Matrix/image?font=Raleway&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FJoystick-Crosshair-1088BS-LED-Matrix%2Frefs%2Fheads%2Fmain%2Fjoystick-matrix.png&name=1&pattern=Solid&theme=Dark"
-                      alt="Arduino"
-                      loading="lazy"
-                    />
-                  </figure>
-
-                  <h3 class="project-title">
-                    Joystick Crosshair Display On 1088BS LED Matrix
-                  </h3>
-
-                  <p class="project-category">C++ - Arduino - GitHub</p>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
                 </a>
-              </li>
-            </ul>
-          </section>
-        </article>
-      </div>
+              </div>
+
+              <p class="card-text">
+                Bare-metal microcontroller project sampling analog microphone
+                amplitude in real time and driving both a 16×2 I2C LCD dynamic
+                bar graph and a 10-LED hardware level indicator.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">C++</span>
+                <span class="tag">STM32</span>
+                <span class="tag">I2C</span>
+                <span class="tag">ADC</span>
+              </div>
+            </article>
+
+            <!-- Series Regulator Voltage Stabilizer -->
+            <article class="project-card spotlight-card" data-category="embedded">
+              <div class="project-top">
+                <div class="project-identity">
+                  <div class="project-logo-holder project-logo-holder--svg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="project-title-row">
+                      <h3 class="project-title">Precision Voltage Stabilizer</h3>
+                      <span class="project-badge">Hardware / OrCAD</span>
+                    </div>
+                    <p class="project-tagline">
+                      Series regulator with thermal &amp; current protection
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://github.com/t0ry003/Series-Regulator-Voltage-Stabilizer-OrCad"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-ext"
+                  aria-label="Open Voltage Stabilizer on GitHub"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
+
+              <p class="card-text">
+                Analog series-regulator power supply designed from schematic to
+                PCB layout in OrCAD, incorporating error amplifiers, thermal
+                shutdown, and active current limiting.
+              </p>
+
+              <div class="tag-row">
+                <span class="tag">OrCAD Capture</span>
+                <span class="tag">PCB Layout</span>
+                <span class="tag">Analog Electronics</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="projects-footer">
+            <a
+              href="https://github.com/t0ry003?tab=repositories"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-link"
+            >
+              <span>Browse all repositories on GitHub</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stack Section -->
+      <section class="section" id="stack">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">04 / Stack</span>
+            <h2 class="section-title">Tools &amp; Technologies</h2>
+          </div>
+
+          <div class="bento-grid bento-2">
+            <div class="card stack-card">
+              <h3 class="stack-heading">AI &amp; Harness Engineering</h3>
+              <div class="tag-row">
+                <span class="tag tag--lg">Agentic Harnesses</span>
+                <span class="tag tag--lg">Tool-Use Loops</span>
+                <span class="tag tag--lg">LLM Orchestration</span>
+                <span class="tag tag--lg">Automated Evaluators</span>
+                <span class="tag tag--lg">Context Recovery</span>
+                <span class="tag tag--lg">Workflow Automation</span>
+              </div>
+            </div>
+
+            <div class="card stack-card">
+              <h3 class="stack-heading">Languages &amp; Frameworks</h3>
+              <div class="tag-row">
+                <span class="tag tag--lg">Python</span>
+                <span class="tag tag--lg">Django</span>
+                <span class="tag tag--lg">TypeScript</span>
+                <span class="tag tag--lg">Next.js</span>
+                <span class="tag tag--lg">React</span>
+                <span class="tag tag--lg">C / C++</span>
+                <span class="tag tag--lg">Flask</span>
+                <span class="tag tag--lg">Bash</span>
+              </div>
+            </div>
+
+            <div class="card stack-card">
+              <h3 class="stack-heading">Systems &amp; Infrastructure</h3>
+              <div class="tag-row">
+                <span class="tag tag--lg">Red Hat Enterprise Linux</span>
+                <span class="tag tag--lg">Docker</span>
+                <span class="tag tag--lg">PostgreSQL</span>
+                <span class="tag tag--lg">Nginx</span>
+                <span class="tag tag--lg">Git &amp; GitHub</span>
+                <span class="tag tag--lg">uv</span>
+                <span class="tag tag--lg">pytest</span>
+              </div>
+            </div>
+
+            <div class="card stack-card">
+              <h3 class="stack-heading">Hardware &amp; Embedded Roots</h3>
+              <div class="tag-row">
+                <span class="tag tag--lg">STM32</span>
+                <span class="tag tag--lg">ESP32</span>
+                <span class="tag tag--lg">MQTT</span>
+                <span class="tag tag--lg">Raspberry Pi</span>
+                <span class="tag tag--lg">OrCAD / Altium</span>
+                <span class="tag tag--lg">PCB Design</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact Section -->
+      <section class="section section--contact" id="contact">
+        <div class="container">
+          <div class="contact-card">
+            <span class="section-eyebrow">05 / Contact</span>
+            <h2 class="contact-title">Let’s connect.</h2>
+            <p class="contact-desc">
+              Always glad to talk with engineers and teams working on AI
+              harnesses, semiconductor CAD automation, and high-leverage
+              developer tooling.
+            </p>
+
+            <div class="contact-actions">
+              <a href="mailto:rarescolteanu@gmail.com" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>rarescolteanu@gmail.com</span>
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="copy-email"
+                data-email="rarescolteanu@gmail.com"
+              >
+                <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span class="copy-label">Copy Email</span>
+              </button>
+            </div>
+
+            <div class="contact-links">
+              <a
+                href="https://www.linkedin.com/in/rares-olteanu"
+                target="_blank"
+                rel="noopener noreferrer"
+                >LinkedIn</a
+              >
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://github.com/t0ry003"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub</a
+              >
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://x.com/RaresOlteanu03"
+                target="_blank"
+                rel="noopener noreferrer"
+                >X</a
+              >
+              <span aria-hidden="true">·</span>
+              <a href="./linktree/index.html">Linktree</a>
+              <span aria-hidden="true">·</span>
+              <span class="contact-muted">Discord: @raresc</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!--
-  - custom js link
--->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© 2026 Rareș Olteanu · Bucharest, Romania</span>
+        <span class="footer-hint">Press <kbd>⌘K</kbd> for quick actions</span>
+      </div>
+    </footer>
+
+    <!-- Command Palette Modal -->
+    <div class="cmd-backdrop" id="cmd-backdrop" hidden>
+      <div
+        class="cmd-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick actions"
+      >
+        <div class="cmd-input-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="text"
+            id="cmd-input"
+            class="cmd-input"
+            placeholder="Type a command or jump to section…"
+            autocomplete="off"
+          />
+          <kbd class="cmd-esc">ESC</kbd>
+        </div>
+        <ul class="cmd-list" id="cmd-list" role="listbox"></ul>
+      </div>
+    </div>
+
     <script src="./assets/js/script.js"></script>
-
-    <!--
-  - fontawesome
--->
-    <script
-      src="https://kit.fontawesome.com/c75eca3d65.js"
-      crossorigin="anonymous"
-    ></script>
   </body>
-
-  <!--preload the portfolio images from the links-->
-  <script>
-    const images = [
-      "https://socialify.git.ci/t0ry003/GoodChess/image?font=Raleway&forks=1&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FGoodChess%2Frefs%2Fheads%2Fmaster%2FDocumentation%2Ficon-rm.png&name=1&owner=1&pattern=Overlapping%20Hexagons&stargazers=1&theme=Auto",
-      "https://socialify.git.ci/t0ry003/YoutubePlayListDL/image?font=Raleway&forks=1&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FYoutubePlayListDL%2Fmain%2Fimages%2Fyoutubedownloadicon.png&name=1&owner=1&pattern=Formal+Invitation&stargazers=1&theme=Dark",
-      "https://socialify.git.ci/t0ry003/Cinema-Panel/image?font=Raleway&forks=1&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FCinema-Panel%2Frefs%2Fheads%2Fmaster%2FzDEMO%2Fcinema_panel_logo.png&name=1&owner=1&pattern=Diagonal+Stripes&stargazers=1&theme=Auto",
-      "https://socialify.git.ci/t0ry003/Joystick-Crosshair-1088BS-LED-Matrix/image?font=Raleway&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Ft0ry003%2FJoystick-Crosshair-1088BS-LED-Matrix%2Frefs%2Fheads%2Fmain%2Fjoystick-matrix.png&name=1&pattern=Solid&theme=Dark",
-    ];
-
-    images.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-  </script>
-  <!-- Hi, and thank you for reaching out here! Nice to meet you! And btw you still have my phone number up there :) -->
 </html>

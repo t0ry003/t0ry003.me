@@ -1,163 +1,283 @@
-'use strict';
+"use strict";
 
+(function () {
+  /* ========================================================================
+     1. Theme Toggle (Dark / Light with persistence)
+     ======================================================================== */
+  const html = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
 
-// element toggle function
-const elementToggleFunc = function (elem) {
-    elem.classList.toggle("active");
-}
+  function setTheme(theme) {
+    html.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }
 
-// disable right click
-document.addEventListener('contextmenu', function (e) {
-    e.preventDefault();
-});
-
-// sidebar variables
-const sidebar = document.querySelector("[data-sidebar]");
-const sidebarBtn = document.querySelector("[data-sidebar-btn]");
-
-// sidebar toggle functionality for mobile
-sidebarBtn.addEventListener("click", function () {
-    elementToggleFunc(sidebar);
-});
-
-
-// testimonials variables
-const testimonialsItem = document.querySelectorAll("[data-testimonials-item]");
-const modalContainer = document.querySelector("[data-modal-container]");
-const modalCloseBtn = document.querySelector("[data-modal-close-btn]");
-const overlay = document.querySelector("[data-overlay]");
-
-// modal variable
-const modalImg = document.querySelector("[data-modal-img]");
-const modalTitle = document.querySelector("[data-modal-title]");
-const modalText = document.querySelector("[data-modal-text]");
-
-// modal toggle function
-const testimonialsModalFunc = function () {
-    modalContainer.classList.toggle("active");
-    overlay.classList.toggle("active");
-}
-
-// add click event to all modal items
-for (let i = 0; i < testimonialsItem.length; i++) {
-
-    testimonialsItem[i].addEventListener("click", function () {
-
-        modalImg.src = this.querySelector("[data-testimonials-avatar]").src;
-        modalImg.alt = this.querySelector("[data-testimonials-avatar]").alt;
-        modalTitle.innerHTML = this.querySelector("[data-testimonials-title]").innerHTML;
-        modalText.innerHTML = this.querySelector("[data-testimonials-text]").innerHTML;
-
-        testimonialsModalFunc();
-
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
     });
+  }
 
-}
-
-// add click event to modal close button
-modalCloseBtn.addEventListener("click", testimonialsModalFunc);
-overlay.addEventListener("click", testimonialsModalFunc);
-
-
-// custom select variables
-const select = document.querySelector("[data-select]");
-const selectItems = document.querySelectorAll("[data-select-item]");
-const selectValue = document.querySelector("[data-selecct-value]");
-const filterBtn = document.querySelectorAll("[data-filter-btn]");
-
-select.addEventListener("click", function () {
-    elementToggleFunc(this);
-});
-
-// add event in all select items
-for (let i = 0; i < selectItems.length; i++) {
-    selectItems[i].addEventListener("click", function () {
-
-        let selectedValue = this.innerText.toLowerCase();
-        selectValue.innerText = this.innerText;
-        elementToggleFunc(select);
-        filterFunc(selectedValue);
-
+  /* ========================================================================
+     2. Subtle Cursor-Tracked Card Spotlight
+     ======================================================================== */
+  const spotlightCards = document.querySelectorAll(".spotlight-card");
+  spotlightCards.forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", e.clientX - rect.left + "px");
+      card.style.setProperty("--my", e.clientY - rect.top + "px");
     });
-}
+  });
 
-// filter variables
-const filterItems = document.querySelectorAll("[data-filter-item]");
+  /* ========================================================================
+     3. Active Section Scroll Spy
+     ======================================================================== */
+  const navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
+  const sections = navLinks
+    .map(function (link) {
+      return document.getElementById(link.dataset.section);
+    })
+    .filter(Boolean);
 
-const filterFunc = function (selectedValue) {
+  if (sections.length) {
+    function updateActiveNav() {
+      if (window.scrollY < 140) {
+        navLinks.forEach(function (link) {
+          link.classList.remove("is-active");
+        });
+        return;
+      }
 
-    for (let i = 0; i < filterItems.length; i++) {
-
-        if (selectedValue === "all") {
-            filterItems[i].classList.add("active");
-        } else if (selectedValue === filterItems[i].dataset.category) {
-            filterItems[i].classList.add("active");
-        } else {
-            filterItems[i].classList.remove("active");
+      const scrollPos = window.scrollY + 180;
+      let currentId = "";
+      sections.forEach(function (sec) {
+        if (sec.offsetTop <= scrollPos) {
+          currentId = sec.id;
         }
+      });
 
+      navLinks.forEach(function (link) {
+        link.classList.toggle("is-active", link.dataset.section === currentId);
+      });
     }
 
-}
+    window.addEventListener("scroll", updateActiveNav, { passive: true });
+    updateActiveNav();
+  }
 
-// add event in all filter button items for large screen
-let lastClickedBtn = filterBtn[0];
+  /* ========================================================================
+     4. Project Category Filter
+     ======================================================================== */
+  const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+  const projectCards = Array.from(document.querySelectorAll(".project-card"));
 
-for (let i = 0; i < filterBtn.length; i++) {
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const filter = btn.dataset.filter;
 
-    filterBtn[i].addEventListener("click", function () {
+      filterBtns.forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
 
-        let selectedValue = this.innerText.toLowerCase();
-        selectValue.innerText = this.innerText;
-        filterFunc(selectedValue);
-
-        lastClickedBtn.classList.remove("active");
-        this.classList.add("active");
-        lastClickedBtn = this;
-
+      projectCards.forEach(function (card) {
+        const match = filter === "all" || card.dataset.category === filter;
+        card.hidden = !match;
+      });
     });
+  });
 
-}
+  /* ========================================================================
+     5. Copy Email Button
+     ======================================================================== */
+  const copyBtn = document.getElementById("copy-email");
+  if (copyBtn) {
+    const label = copyBtn.querySelector(".copy-label");
+    let resetTimer = null;
 
+    copyBtn.addEventListener("click", function () {
+      const email = copyBtn.dataset.email || "rarescolteanu@gmail.com";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).catch(function () {});
+      }
+      if (label) {
+        label.textContent = "Copied!";
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+          label.textContent = "Copy Email";
+        }, 2000);
+      }
+    });
+  }
 
-// contact form variables
-const form = document.querySelector("[data-form]");
-const formInputs = document.querySelectorAll("[data-form-input]");
-const formBtn = document.querySelector("[data-form-btn]");
+  /* ========================================================================
+     6. Command Palette (⌘K / Ctrl+K)
+     ======================================================================== */
+  const backdrop = document.getElementById("cmd-backdrop");
+  const cmdInput = document.getElementById("cmd-input");
+  const cmdList = document.getElementById("cmd-list");
+  const cmdOpen = document.getElementById("cmd-open");
 
-// add event to all form input field
-for (let i = 0; i < formInputs.length; i++) {
-    formInputs[i].addEventListener("input", function () {
-
-        // check form validation
-        if (form.checkValidity()) {
-            formBtn.removeAttribute("disabled");
-        } else {
-            formBtn.setAttribute("disabled", "");
+  const actions = [
+    { label: "Jump to Focus", hint: "Section", run: () => scrollToSection("focus") },
+    { label: "Jump to Experience", hint: "Section", run: () => scrollToSection("experience") },
+    { label: "Jump to Projects", hint: "Section", run: () => scrollToSection("projects") },
+    { label: "Jump to Tech Stack", hint: "Section", run: () => scrollToSection("stack") },
+    { label: "Jump to Contact", hint: "Section", run: () => scrollToSection("contact") },
+    {
+      label: "Copy email (rarescolteanu@gmail.com)",
+      hint: "Action",
+      run: () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("rarescolteanu@gmail.com").catch(function () {});
         }
+        if (copyBtn) copyBtn.click();
+      },
+    },
+    {
+      label: "Toggle Dark / Light Theme",
+      hint: "Theme",
+      run: () => {
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        setTheme(next);
+      },
+    },
+    {
+      label: "Open GitHub (@t0ry003)",
+      hint: "External",
+      run: () => window.open("https://github.com/t0ry003", "_blank", "noopener"),
+    },
+    {
+      label: "Open LinkedIn",
+      hint: "External",
+      run: () => window.open("https://www.linkedin.com/in/rares-olteanu", "_blank", "noopener"),
+    },
+    {
+      label: "Open Resume PDF",
+      hint: "PDF",
+      run: () => window.open("./assets/cv/RaresOlteanu_Resume.pdf", "_blank", "noopener"),
+    },
+    {
+      label: "Open Linktree",
+      hint: "Page",
+      run: () => {
+        window.location.href = "./linktree/index.html";
+      },
+    },
+  ];
 
+  let filtered = actions.slice();
+  let selectedIndex = 0;
+
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function renderCmdList() {
+    if (!cmdList) return;
+    cmdList.innerHTML = "";
+
+    if (!filtered.length) {
+      const empty = document.createElement("li");
+      empty.className = "cmd-empty";
+      empty.textContent = "No matching commands.";
+      cmdList.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (item, idx) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cmd-item" + (idx === selectedIndex ? " is-selected" : "");
+      btn.setAttribute("role", "option");
+      btn.innerHTML =
+        "<span>" +
+        item.label +
+        '</span><span class="cmd-item-hint">' +
+        item.hint +
+        "</span>";
+      btn.addEventListener("click", function () {
+        closeCmd();
+        item.run();
+      });
+      li.appendChild(btn);
+      cmdList.appendChild(li);
     });
-}
+  }
 
+  function openCmd() {
+    if (!backdrop || !cmdInput) return;
+    backdrop.hidden = false;
+    cmdInput.value = "";
+    filtered = actions.slice();
+    selectedIndex = 0;
+    renderCmdList();
+    setTimeout(function () {
+      cmdInput.focus();
+    }, 10);
+  }
 
-// page navigation variables
-const navigationLinks = document.querySelectorAll("[data-nav-link]");
-const pages = document.querySelectorAll("[data-page]");
+  function closeCmd() {
+    if (!backdrop) return;
+    backdrop.hidden = true;
+  }
 
-// add event to all nav link
-for (let i = 0; i < navigationLinks.length; i++) {
-    navigationLinks[i].addEventListener("click", function () {
+  if (cmdOpen) {
+    cmdOpen.addEventListener("click", openCmd);
+  }
 
-        for (let i = 0; i < pages.length; i++) {
-            if (this.innerHTML.toLowerCase() === pages[i].dataset.page) {
-                pages[i].classList.add("active");
-                navigationLinks[i].classList.add("active");
-                window.scrollTo(0, 0);
-            } else {
-                pages[i].classList.remove("active");
-                navigationLinks[i].classList.remove("active");
-            }
-        }
-
+  if (backdrop) {
+    backdrop.addEventListener("click", function (e) {
+      if (e.target === backdrop) closeCmd();
     });
-}
+  }
+
+  if (cmdInput) {
+    cmdInput.addEventListener("input", function () {
+      const q = cmdInput.value.trim().toLowerCase();
+      filtered = actions.filter(function (a) {
+        return a.label.toLowerCase().includes(q) || a.hint.toLowerCase().includes(q);
+      });
+      selectedIndex = 0;
+      renderCmdList();
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (backdrop && backdrop.hidden) openCmd();
+      else closeCmd();
+      return;
+    }
+
+    if (!backdrop || backdrop.hidden) return;
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeCmd();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (filtered.length) {
+        selectedIndex = (selectedIndex + 1) % filtered.length;
+        renderCmdList();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filtered.length) {
+        selectedIndex = (selectedIndex - 1 + filtered.length) % filtered.length;
+        renderCmdList();
+      }
+    } else if (e.key === "Enter" && filtered[selectedIndex]) {
+      e.preventDefault();
+      const action = filtered[selectedIndex];
+      closeCmd();
+      action.run();
+    }
+  });
+})();

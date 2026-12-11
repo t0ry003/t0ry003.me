@@ -333,6 +333,111 @@
     });
   }
 
+  function buildAmbientBackdropDataUrl(mode) {
+    const c = document.createElement("canvas");
+    c.width = 1240;
+    c.height = 1754;
+    const ctx = c.getContext("2d");
+
+    if (mode === "ambient-dark") {
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Subtle top-left sky glow (mirrors live .ambient-bg)
+      const g1 = ctx.createRadialGradient(
+        c.width * 0.22,
+        c.height * 0.0,
+        20,
+        c.width * 0.22,
+        c.height * 0.02,
+        c.width * 0.68
+      );
+      g1.addColorStop(0, "rgba(56, 189, 248, 0.20)");
+      g1.addColorStop(0.55, "rgba(56, 189, 248, 0.06)");
+      g1.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Subtle top-right indigo glow
+      const g2 = ctx.createRadialGradient(
+        c.width * 0.84,
+        c.height * 0.08,
+        20,
+        c.width * 0.84,
+        c.height * 0.08,
+        c.width * 0.62
+      );
+      g2.addColorStop(0, "rgba(129, 140, 248, 0.18)");
+      g2.addColorStop(0.55, "rgba(129, 140, 248, 0.05)");
+      g2.addColorStop(1, "rgba(129, 140, 248, 0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Soft bottom-right cyan wash for balanced poster depth
+      const g3 = ctx.createRadialGradient(
+        c.width * 0.78,
+        c.height * 0.94,
+        20,
+        c.width * 0.78,
+        c.height * 0.94,
+        c.width * 0.58
+      );
+      g3.addColorStop(0, "rgba(56, 189, 248, 0.11)");
+      g3.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = g3;
+      ctx.fillRect(0, 0, c.width, c.height);
+    } else {
+      ctx.fillStyle = "#fafafa";
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Soft top-left sky mist (mirrors light .ambient-bg)
+      const g1 = ctx.createRadialGradient(
+        c.width * 0.22,
+        c.height * 0.0,
+        20,
+        c.width * 0.22,
+        c.height * 0.02,
+        c.width * 0.68
+      );
+      g1.addColorStop(0, "rgba(2, 132, 199, 0.14)");
+      g1.addColorStop(0.55, "rgba(2, 132, 199, 0.045)");
+      g1.addColorStop(1, "rgba(2, 132, 199, 0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Soft top-right indigo mist
+      const g2 = ctx.createRadialGradient(
+        c.width * 0.84,
+        c.height * 0.08,
+        20,
+        c.width * 0.84,
+        c.height * 0.08,
+        c.width * 0.62
+      );
+      g2.addColorStop(0, "rgba(79, 70, 229, 0.12)");
+      g2.addColorStop(0.55, "rgba(79, 70, 229, 0.035)");
+      g2.addColorStop(1, "rgba(79, 70, 229, 0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Soft bottom-right cool tint
+      const g3 = ctx.createRadialGradient(
+        c.width * 0.78,
+        c.height * 0.94,
+        20,
+        c.width * 0.78,
+        c.height * 0.94,
+        c.width * 0.56
+      );
+      g3.addColorStop(0, "rgba(14, 165, 233, 0.08)");
+      g3.addColorStop(1, "rgba(14, 165, 233, 0)");
+      ctx.fillStyle = g3;
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+
+    return c.toDataURL("image/png");
+  }
+
   function generatePosterPDF(theme) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
       window.print();
@@ -348,43 +453,87 @@
     });
     const stats = computeStats(currentBdayDate, lifeExpectancy);
 
-    const isDark = theme === "dark";
-    const pal = isDark
-      ? {
-          bg: [9, 9, 11],
-          card: [17, 17, 20],
-          border: [36, 36, 42],
-          text: [250, 250, 250],
-          secondary: [161, 161, 170],
-          muted: [113, 113, 122],
-          accent: [56, 189, 248],
-          accentSoft: [20, 48, 66],
-          lived: [228, 228, 231],
-          futureStroke: [48, 48, 56],
-          track: [28, 28, 34],
-        }
-      : {
-          bg: [250, 250, 250],
-          card: [255, 255, 255],
-          border: [228, 228, 231],
-          text: [9, 9, 11],
-          secondary: [82, 82, 91],
-          muted: [113, 113, 122],
-          accent: [2, 132, 199],
-          accentSoft: [219, 234, 254],
-          lived: [24, 24, 27],
-          futureStroke: [208, 208, 214],
-          track: [235, 235, 240],
-        };
+    const mode =
+      theme === "dark"
+        ? "ambient-dark"
+        : theme === "light"
+        ? "ambient-light"
+        : theme || "ambient-dark";
+
+    const isDark = mode === "ambient-dark" || mode === "pure-black";
+    const isPure = mode === "pure-black" || mode === "pure-white";
+
+    const pal =
+      mode === "pure-black"
+        ? {
+            bg: [0, 0, 0],
+            card: [10, 10, 12],
+            border: [34, 34, 38],
+            text: [255, 255, 255],
+            secondary: [161, 161, 170],
+            muted: [113, 113, 122],
+            accent: [56, 189, 248],
+            accentSoft: [18, 42, 58],
+            lived: [236, 236, 240],
+            futureStroke: [46, 46, 52],
+            track: [26, 26, 30],
+          }
+        : mode === "ambient-dark"
+        ? {
+            bg: [9, 9, 11],
+            card: [16, 18, 24],
+            border: [40, 46, 58],
+            text: [250, 250, 250],
+            secondary: [168, 174, 186],
+            muted: [116, 122, 136],
+            accent: [56, 189, 248],
+            accentSoft: [20, 52, 74],
+            lived: [232, 234, 240],
+            futureStroke: [52, 56, 68],
+            track: [30, 34, 44],
+          }
+        : mode === "pure-white"
+        ? {
+            bg: [255, 255, 255],
+            card: [255, 255, 255],
+            border: [224, 224, 228],
+            text: [9, 9, 11],
+            secondary: [82, 82, 91],
+            muted: [113, 113, 122],
+            accent: [2, 132, 199],
+            accentSoft: [219, 234, 254],
+            lived: [20, 20, 24],
+            futureStroke: [208, 208, 214],
+            track: [236, 236, 240],
+          }
+        : {
+            /* ambient-light */
+            bg: [250, 250, 250],
+            card: [255, 255, 255],
+            border: [220, 226, 236],
+            text: [9, 9, 11],
+            secondary: [76, 82, 94],
+            muted: [110, 116, 128],
+            accent: [2, 132, 199],
+            accentSoft: [219, 234, 254],
+            lived: [24, 24, 27],
+            futureStroke: [204, 210, 220],
+            track: [232, 238, 246],
+          };
 
     const W = 210;
     const H = 297;
     const M = 15;
     const CW = W - M * 2; // 180mm
 
-    /* Full-bleed background */
-    doc.setFillColor(...pal.bg);
-    doc.rect(0, 0, W, H, "F");
+    /* Full-bleed background (Authentic Ambient Gradient or Pure Solid) */
+    if (isPure) {
+      doc.setFillColor(...pal.bg);
+      doc.rect(0, 0, W, H, "F");
+    } else {
+      const backdropUrl = buildAmbientBackdropDataUrl(mode);
+      doc.addImage(backdropUrl, "PNG", 0, 0, W, H, undefined, "FAST");
+    }
 
     /* Subtle top accent bar */
     doc.setFillColor(...pal.accent);
@@ -613,7 +762,7 @@
     doc.setTextColor(...pal.muted);
     doc.text("t0ry003.me", W - M, 283.5, { align: "right" });
 
-    doc.save("memento-mori-" + theme + "-" + lifeExpectancy + "y.pdf");
+    doc.save("memento-mori-" + mode + "-" + lifeExpectancy + "y.pdf");
   }
 
   render();

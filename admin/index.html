@@ -27,6 +27,7 @@
       })();
     </script>
 
+    <link rel="stylesheet" href="../assets/css/datepicker.css?v=1" />
     <link rel="stylesheet" href="./admin.css?v=2" />
   </head>
 
@@ -338,7 +339,7 @@
                 </div>
                 <div class="field">
                   <label for="f-ns-date">Preset Date (YYYY-MM-DD)</label>
-                  <input type="date" id="f-ns-date" data-bind="nightsky.date" />
+                  <input type="date" id="f-ns-date" data-sleek-date data-bind="nightsky.date" />
                 </div>
                 <div class="field">
                   <label for="f-ns-lat">Latitude</label>
@@ -528,6 +529,7 @@
     <!-- Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+    <script src="../assets/js/datepicker.js?v=1"></script>
     <script src="./admin.js?v=2"></script>
   </body>
 </html>

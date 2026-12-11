@@ -301,13 +301,34 @@ svg {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 240px;
+  width: 266px;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--border-strong);
   background: var(--bg-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--shadow-tooltip);
   z-index: 80;
+  transform-origin: top right;
+  animation: mmPopIn 190ms var(--ease) both;
+}
+
+@keyframes mmPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pdf-dropdown-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 5px 8px;
 }
 
 .pdf-dropdown[hidden] {
@@ -360,12 +381,26 @@ svg {
   border: 1px solid var(--border-strong);
 }
 
-.theme-swatch--dark {
-  background: linear-gradient(155deg, #09090b 65%, #38bdf8 100%);
+.theme-swatch--ambient-dark {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.55), transparent 62%),
+    radial-gradient(circle at 85% 90%, rgba(129, 140, 248, 0.45), transparent 65%),
+    #09090b;
 }
 
-.theme-swatch--light {
-  background: linear-gradient(155deg, #ffffff 65%, #0284c7 100%);
+.theme-swatch--ambient-light {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(2, 132, 199, 0.35), transparent 65%),
+    radial-gradient(circle at 85% 90%, rgba(79, 70, 229, 0.28), transparent 65%),
+    #fafafa;
+}
+
+.theme-swatch--pure-black {
+  background: #000000;
+}
+
+.theme-swatch--pure-white {
+  background: #ffffff;
 }
 
 .icon-btn svg {
@@ -1061,5 +1096,60 @@ svg {
   .week-cell.is-now {
     background: #0284c7 !important;
     border-color: #0284c7 !important;
+  }
+}
+
+
+/* Smooth Editorial Entrance & Micro-Animations */
+@keyframes mmRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mm-hero .hero-top {
+  animation: mmRiseIn 420ms var(--ease) both;
+}
+
+.stats-grid .stat-card {
+  animation: mmRiseIn 460ms var(--ease) both;
+  transition: transform 220ms var(--ease), border-color 220ms ease, box-shadow 220ms ease;
+}
+.stats-grid .stat-card:nth-child(1) { animation-delay: 40ms; }
+.stats-grid .stat-card:nth-child(2) { animation-delay: 90ms; }
+.stats-grid .stat-card:nth-child(3) { animation-delay: 140ms; }
+.stats-grid .stat-card:nth-child(4) { animation-delay: 190ms; }
+
+.stats-grid .stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.calendar-card {
+  animation: mmRiseIn 520ms var(--ease) 140ms both;
+}
+
+.custom-panel:not([hidden]) {
+  animation: mmPopIn 220ms var(--ease) both;
+}
+
+.icon-btn:active,
+.seg-btn:active,
+.pdf-option:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-hero .hero-top,
+  .stats-grid .stat-card,
+  .calendar-card,
+  .pdf-dropdown,
+  .custom-panel {
+    animation: none !important;
   }
 }

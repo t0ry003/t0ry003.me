@@ -1120,3 +1120,72 @@ input[type="range"] {
     width: 100%;
   }
 }
+
+
+/* Smooth Editorial Entrance & Micro-Animations */
+@keyframes nsRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nsPosterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ns-intro {
+  animation: nsRiseIn 420ms var(--ease) both;
+}
+
+.controls-col .control-card {
+  animation: nsRiseIn 480ms var(--ease) both;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+.controls-col .control-card:nth-child(1) { animation-delay: 60ms; }
+.controls-col .control-card:nth-child(2) { animation-delay: 120ms; }
+.controls-col .control-card:nth-child(3) { animation-delay: 180ms; }
+
+.controls-col .control-card:hover {
+  border-color: var(--border-strong);
+}
+
+.preview-col {
+  animation: nsPosterReveal 560ms var(--ease) 100ms both;
+}
+
+.poster-frame {
+  transition: transform 320ms var(--ease), box-shadow 320ms var(--ease), aspect-ratio 260ms var(--ease);
+}
+
+.poster-frame:hover {
+  transform: translateY(-2px);
+}
+
+.size-btn:active,
+.poster-theme-btn:active,
+.font-btn:active,
+.preset-chip:active,
+.ours-btn:active,
+.btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-intro,
+  .controls-col .control-card,
+  .preview-col {
+    animation: none !important;
+  }
+}

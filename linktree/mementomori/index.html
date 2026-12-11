@@ -76,7 +76,8 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="./mementomori.css?v=4" />
+    <link rel="stylesheet" href="../../assets/css/datepicker.css?v=1" />
+    <link rel="stylesheet" href="./mementomori.css?v=5" />
   </head>
 
   <body>
@@ -131,18 +132,33 @@
 
             <div class="pdf-dropdown" id="pdf-dropdown" role="menu" hidden>
               <div class="pdf-dropdown-label">A4 Vector Poster</div>
-              <button type="button" class="pdf-option" data-pdf-theme="dark" role="menuitem">
-                <span class="theme-swatch theme-swatch--dark"></span>
+              <button type="button" class="pdf-option" data-pdf-theme="ambient-dark" role="menuitem">
+                <span class="theme-swatch theme-swatch--ambient-dark"></span>
                 <span>
-                  <strong>Dark Poster</strong>
-                  <small>Obsidian background · A4 PDF</small>
+                  <strong>Ambient Dark</strong>
+                  <small>Obsidian glow · Matches dark preview</small>
                 </span>
               </button>
-              <button type="button" class="pdf-option" data-pdf-theme="light" role="menuitem">
-                <span class="theme-swatch theme-swatch--light"></span>
+              <button type="button" class="pdf-option" data-pdf-theme="ambient-light" role="menuitem">
+                <span class="theme-swatch theme-swatch--ambient-light"></span>
                 <span>
-                  <strong>Light Poster</strong>
-                  <small>Print-friendly white · A4 PDF</small>
+                  <strong>Ambient Light</strong>
+                  <small>Soft sky mist · Matches light preview</small>
+                </span>
+              </button>
+              <div class="pdf-dropdown-sep" role="separator"></div>
+              <button type="button" class="pdf-option" data-pdf-theme="pure-black" role="menuitem">
+                <span class="theme-swatch theme-swatch--pure-black"></span>
+                <span>
+                  <strong>Pure Black</strong>
+                  <small>Solid jet black · Zero gradient</small>
+                </span>
+              </button>
+              <button type="button" class="pdf-option" data-pdf-theme="pure-white" role="menuitem">
+                <span class="theme-swatch theme-swatch--pure-white"></span>
+                <span>
+                  <strong>Pure White</strong>
+                  <small>Solid print-friendly white</small>
                 </span>
               </button>
             </div>
@@ -204,7 +220,7 @@
             <div class="custom-inner">
               <div class="custom-field">
                 <label for="bday-input">Birth Date</label>
-                <input type="date" id="bday-input" value="2003-12-28" max="2026-12-31" />
+                <input type="date" id="bday-input" data-sleek-date value="2003-12-28" min="1900-01-01" max="2026-12-31" />
               </div>
 
               <div class="custom-actions">
@@ -315,6 +331,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="./mementomori.js?v=4"></script>
+    <script src="../../assets/js/datepicker.js?v=1"></script>
+    <script src="./mementomori.js?v=5"></script>
   </body>
 </html>

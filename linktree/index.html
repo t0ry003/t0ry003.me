@@ -407,6 +407,31 @@
             }, 1800);
           });
         }
+
+        /* Hydrate shared profile identity from ../data/profile.json */
+        fetch("../data/profile.json", { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.identity) return;
+            var id = data.identity;
+            var c = data.contact || {};
+            var nameEl = document.querySelector(".lt-name");
+            var roleEl = document.querySelector(".lt-role");
+            var bioEl = document.querySelector(".lt-bio");
+            if (nameEl && id.name) nameEl.textContent = id.name;
+            if (roleEl && id.roleHeadline) roleEl.textContent = id.roleHeadline.replace(/\.$/, "");
+            if (bioEl && id.linktreeBio) bioEl.textContent = id.linktreeBio;
+            if (c.email) {
+              var mail = document.querySelector(".email-main");
+              if (mail) {
+                mail.href = "mailto:" + c.email;
+                var sub = mail.querySelector(".link-sub");
+                if (sub) sub.textContent = c.email;
+              }
+              if (copyBtn) copyBtn.dataset.email = c.email;
+            }
+          })
+          .catch(function () {});
       })();
     </script>
   </body>

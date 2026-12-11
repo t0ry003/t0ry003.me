@@ -1142,6 +1142,10 @@ svg {
   padding-top: 6px;
 }
 
+.add-actions--end {
+  justify-content: flex-end;
+}
+
 /* Toast */
 .toast {
   position: fixed;

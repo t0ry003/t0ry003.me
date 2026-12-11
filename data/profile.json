@@ -1,0 +1,187 @@
+{
+  "identity": {
+    "name": "Rareș Olteanu",
+    "handle": "t0ry003",
+    "roleHeadline": "CAD Software Engineer & AI Harness Engineer.",
+    "statusRole": "CAD Engineer @ Marvell",
+    "location": "Bucharest, RO",
+    "company": "Marvell Technology",
+    "shortRole": "CAD Software Engineer",
+    "specialty": "Agentic AI Harnesses",
+    "degreeShort": "B.Eng. UPB ETTI ’26",
+    "heroLead": "I build autonomous agentic AI harnesses, semiconductor IP onboarding automation, and internal engineering platforms on Red Hat Enterprise Linux — turning multi-hour manual engineering workflows into deterministic, unattended software.",
+    "linktreeBio": "Semiconductor CAD automation, autonomous agentic harnesses, and systems software · B.Eng. UPB ETTI ’26.",
+    "contactDesc": "Always glad to talk with engineers and teams working on AI harnesses, semiconductor CAD automation, and high-leverage developer tooling."
+  },
+  "contact": {
+    "email": "rarescolteanu@gmail.com",
+    "github": "https://github.com/t0ry003",
+    "linkedin": "https://www.linkedin.com/in/rares-olteanu",
+    "x": "https://x.com/RaresOlteanu03",
+    "xHandle": "@RaresOlteanu03",
+    "discord": "@raresc",
+    "resumePath": "./assets/cv/RaresOlteanu_Resume.pdf"
+  },
+  "metrics": [
+    {
+      "value": "2–3h → ~1h",
+      "label": "Unattended IP onboarding per block via custom agentic AI harness"
+    },
+    {
+      "value": "2–3d → On-demand",
+      "label": "Automated Jira & onboarding intelligence reporting pipeline"
+    },
+    {
+      "value": "EDA + AI + Linux",
+      "label": "Bridging silicon design automation with modern AI systems on RHEL"
+    }
+  ],
+  "focus": [
+    {
+      "title": "AI Harness Engineering",
+      "accent": "indigo",
+      "text": "Architecting autonomous agentic harnesses, tool-use loops, structured evaluation, and context-recovery pipelines that turn multi-hour manual engineering tasks into reliable unattended runs.",
+      "tags": ["Agentic Loops", "Tool Orchestration", "Evaluators"]
+    },
+    {
+      "title": "Semiconductor CAD Software",
+      "accent": "sky",
+      "text": "Building EDA & silicon IP onboarding software — automated rule enforcement, vendor defect screening, and internal web platforms for physical-design teams (software engineering, not AutoCAD).",
+      "tags": ["IP Onboarding", "Python & Django", "RHEL"]
+    },
+    {
+      "title": "Systems & Developer Tooling",
+      "accent": "emerald",
+      "text": "Shipping dependable tools end to end — from production Python CLIs, Textual TUIs, and zero-copy filesystem utilities to Next.js/TypeScript web platforms and Linux server automation.",
+      "tags": ["CLI / TUI", "Next.js & TS", "Linux & Docker"]
+    }
+  ],
+  "experience": [
+    {
+      "role": "CAD Engineer",
+      "company": "Marvell Technology",
+      "subtitle": "Semiconductor CAD Onboarding & AI Automation · Bucharest, Romania",
+      "period": "Jun 2025 — Present",
+      "bullets": [
+        "Own automation and verification software for the silicon IP onboarding pipeline, ensuring incoming IP blocks pass strict folder structure, naming, and quality checks before reaching physical-design teams.",
+        "Designed and shipped an end-to-end agentic AI harness on Marvell’s internal AI infrastructure that runs the onboarding workflow unattended — cutting hands-on effort from 2–3 hours per IP down to ~1 hour automated.",
+        "Re-engineered weekly Jira & IP onboarding reporting into an automated intelligence pipeline that queries arbitrary time windows and extracts structured detail from incomplete tickets, replacing 2–3 days of manual curation.",
+        "Build and maintain Python & Django engineering tools and shell automation running on Red Hat Enterprise Linux (RHEL)."
+      ],
+      "tags": [
+        "Python",
+        "Django",
+        "Agentic AI Harnesses",
+        "Red Hat Linux",
+        "Jira Automation",
+        "EDA / IP Onboarding"
+      ]
+    }
+  ],
+  "education": {
+    "degree": "B.Eng. in Electronics, Telecommunications & IT",
+    "school": "Politehnica University of Bucharest · ETTI",
+    "period": "2022 — 2026",
+    "thesisName": "HomeForge",
+    "thesisUrl": "https://github.com/t0ry003/HomeForge",
+    "thesisDesc": "Self-Hosted DIY IoT & Energy Control Plane",
+    "summary": "Built a deep engineering foundation across modern C++, embedded systems (STM32/ESP32), computer networking, and multilayer PCB design — giving me hardware-level context for semiconductor software engineering."
+  },
+  "projects": [
+    {
+      "title": "HomeForge",
+      "badge": "B.Eng. Thesis ’26",
+      "tagline": "Self-hosted DIY IoT & smart home control plane",
+      "description": "Vendor-free smart home platform featuring zero-config mDNS ESP32 onboarding, live solar power-flow diagrams, interactive React Flow network topology, JWT RBAC, and a drag-and-drop visual device builder.",
+      "category": "fullstack",
+      "url": "https://github.com/t0ry003/HomeForge",
+      "logo": "https://raw.githubusercontent.com/t0ry003/HomeForge/master/logos/favicon/favicon.svg",
+      "tags": ["Next.js 16", "React 19", "TypeScript", "Django 5", "PostgreSQL", "MQTT", "Docker"]
+    },
+    {
+      "title": "Kodi Media Organizer",
+      "badge": "Cross-Platform",
+      "tagline": "Zero-space APFS & NTFS hardlink engine + TUI",
+      "description": "Automated torrent-to-Kodi media organizer using POSIX/NTFS hardlinks with zero duplicated bytes, a Dark Slate Textual TUI, macOS LaunchAgent auto-sync, external-SSD orphan circuit-breakers, and a 108-test suite.",
+      "category": "automation",
+      "url": "https://github.com/t0ry003/kodi-media-organizer-app",
+      "logo": "https://raw.githubusercontent.com/t0ry003/kodi-media-organizer-app/main/assets/icon.svg",
+      "tags": ["Python 3.15", "uv", "Textual TUI", "APFS / NTFS", "pytest", "JSON-RPC"]
+    },
+    {
+      "title": "YoutubePlayListDL",
+      "badge": "8 ★ GitHub",
+      "tagline": "High-speed YouTube playlist MP3 extractor",
+      "description": "Lightweight Python & FFmpeg automation utility engineered for speed and low system overhead when batch-extracting YouTube playlists and individual tracks for offline use.",
+      "category": "automation",
+      "url": "https://github.com/t0ry003/YoutubePlayListDL",
+      "logo": "https://raw.githubusercontent.com/t0ry003/YoutubePlayListDL/main/images/youtubedownloadicon.png",
+      "tags": ["Python", "FFmpeg", "CLI Automation"]
+    },
+    {
+      "title": "SmartDash",
+      "badge": "4 ★ GitHub",
+      "tagline": "Modular edge smart-home dashboard",
+      "description": "Minimalist web dashboard designed to monitor and control smart home devices with low resource footprint on a Raspberry Pi or repurposed home server.",
+      "category": "fullstack",
+      "url": "https://github.com/t0ry003/SmartDash",
+      "logo": "https://raw.githubusercontent.com/t0ry003/SmartDash/master/static/images/Icon.png",
+      "tags": ["Python", "Flask", "JavaScript", "Raspberry Pi"]
+    },
+    {
+      "title": "STM32 Sound Visualizer",
+      "badge": "Embedded C++",
+      "tagline": "Real-time analog audio meter on STM32F103C8T6",
+      "description": "Bare-metal microcontroller project sampling analog microphone amplitude in real time and driving both a 16×2 I2C LCD dynamic bar graph and a 10-LED hardware level indicator.",
+      "category": "embedded",
+      "url": "https://github.com/t0ry003/voice_amplitude_detector_stm32",
+      "logo": "",
+      "iconType": "wave",
+      "tags": ["C++", "STM32", "I2C", "ADC"]
+    },
+    {
+      "title": "Precision Voltage Stabilizer",
+      "badge": "Hardware / OrCAD",
+      "tagline": "Series regulator with thermal & current protection",
+      "description": "Analog series-regulator power supply designed from schematic to PCB layout in OrCAD, incorporating error amplifiers, thermal shutdown, and active current limiting.",
+      "category": "embedded",
+      "url": "https://github.com/t0ry003/Series-Regulator-Voltage-Stabilizer-OrCad",
+      "logo": "",
+      "iconType": "bolt",
+      "tags": ["OrCAD Capture", "PCB Layout", "Analog Electronics"]
+    }
+  ],
+  "stack": [
+    {
+      "heading": "AI & Harness Engineering",
+      "items": [
+        "Agentic Harnesses",
+        "Tool-Use Loops",
+        "LLM Orchestration",
+        "Automated Evaluators",
+        "Context Recovery",
+        "Workflow Automation"
+      ]
+    },
+    {
+      "heading": "Languages & Frameworks",
+      "items": ["Python", "Django", "TypeScript", "Next.js", "React", "C / C++", "Flask", "Bash"]
+    },
+    {
+      "heading": "Systems & Infrastructure",
+      "items": [
+        "Red Hat Enterprise Linux",
+        "Docker",
+        "PostgreSQL",
+        "Nginx",
+        "Git & GitHub",
+        "uv",
+        "pytest"
+      ]
+    },
+    {
+      "heading": "Hardware & Embedded Roots",
+      "items": ["STM32", "ESP32", "MQTT", "Raspberry Pi", "OrCAD / Altium", "PCB Design"]
+    }
+  ]
+}

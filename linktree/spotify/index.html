@@ -50,7 +50,7 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="./spotify.css?v=2" />
+    <link rel="stylesheet" href="./spotify.css?v=3" />
   </head>
 
   <body>
@@ -379,14 +379,7 @@
             />
           </div>
 
-          <div class="add-actions">
-            <button type="button" class="btn btn-ghost" id="export-json-btn" title="Copy playlists.json snippet for GitHub">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="16 18 22 12 16 6" />
-                <polyline points="8 6 2 12 8 18" />
-              </svg>
-              <span>Copy JSON</span>
-            </button>
+          <div class="add-actions add-actions--end">
             <button type="submit" class="btn btn-brand" id="submit-add-btn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -401,6 +394,6 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="./spotify.js?v=2"></script>
+    <script src="./spotify.js?v=3"></script>
   </body>
 </html>

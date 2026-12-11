@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Studio — t0ry003.me Admin</title>
+
+    <link rel="icon" type="image/png" href="../assets/images/avatar@2x.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var preferred =
+          saved ||
+          (window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark");
+        document.documentElement.setAttribute("data-theme", preferred);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="./admin.css?v=2" />
+  </head>
+
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Top Header -->
+    <header class="ad-header">
+      <div class="ad-container header-inner">
+        <div class="header-left">
+          <a href="../index.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            <span>Portfolio</span>
+          </a>
+          <span class="crumb-sep">/</span>
+          <span class="studio-badge">CMS Studio</span>
+        </div>
+
+        <div class="header-actions">
+          <span class="user-pill" id="user-pill" hidden>
+            <span class="status-dot"></span>
+            <span id="user-handle">@t0ry003</span>
+          </span>
+
+          <a
+            href="https://github.com/t0ry003/t0ry003.me/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn"
+            id="deploys-link"
+            hidden
+            title="View GitHub Pages deployments"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            <span class="btn-label-sm">Deploys</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="logout-btn"
+            hidden
+            title="Sign out and clear token"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            <span class="btn-label-sm">Sign Out</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn icon-btn--square"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auth Gate -->
+    <main class="auth-view" id="auth-view">
+      <div class="auth-card">
+        <div class="auth-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+
+        <h1 class="auth-title">Owner Studio Login</h1>
+        <p class="auth-desc">
+          Sign in with a GitHub Fine-Grained Token scoped strictly to
+          <code>t0ry003/t0ry003.me</code>. Your token stays in your browser and
+          commits directly via GitHub API.
+        </p>
+
+        <form id="login-form" class="auth-form">
+          <div class="field">
+            <label for="token-input">GitHub Personal Access Token</label>
+            <input
+              type="password"
+              id="token-input"
+              placeholder="github_pat_..."
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="remember-token" checked />
+            <span>Remember token in this browser</span>
+          </label>
+
+          <p class="form-error" id="login-error" hidden></p>
+
+          <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+            Unlock Studio
+          </button>
+        </form>
+
+        <details class="setup-guide">
+          <summary>How to create a scoped token (takes 30s)</summary>
+          <ol>
+            <li>
+              Open
+              <a
+                href="https://github.com/settings/personal-access-tokens/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-link"
+                >GitHub Fine-Grained Tokens ↗</a
+              >
+            </li>
+            <li>
+              Under <strong>Repository access</strong>, select
+              <em>Only select repositories</em> → <code>t0ry003/t0ry003.me</code>
+            </li>
+            <li>
+              Under <strong>Permissions → Repository permissions</strong>, set
+              <strong>Contents</strong> to <strong>Read and write</strong>, then
+              generate &amp; paste above.
+            </li>
+          </ol>
+        </details>
+      </div>
+    </main>
+
+    <!-- Unlocked Dashboard -->
+    <main class="studio-view" id="studio-view" hidden>
+      <div class="ad-container studio-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="studio-sidebar">
+          <nav class="studio-nav" role="tablist" aria-label="Content sections">
+            <button type="button" class="tab-btn is-active" data-tab="profile" role="tab" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="5" />
+                <path d="M20 21a8 8 0 0 0-16 0" />
+              </svg>
+              <span>Profile &amp; Metrics</span>
+            </button>
+
+            <button type="button" class="tab-btn" data-tab="experience" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="14" x="2" y="7" rx="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+              <span>Experience &amp; Focus</span>
+            </button>
+
+            <button type="button" class="tab-btn" data-tab="projects" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="7" height="7" x="3" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="14" rx="1" />
+                <rect width="7" height="7" x="3" y="14" rx="1" />
+              </svg>
+              <span>Projects</span>
+            </button>
+
+            <button type="button" class="tab-btn" data-tab="spotify" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span>Spotify Playlists</span>
+            </button>
+
+            <button type="button" class="tab-btn" data-tab="resume" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M12 18v-6M9 15l3-3 3 3" />
+              </svg>
+              <span>Resume PDF</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-note">
+            <strong>Live GitHub CMS</strong>
+            <p>
+              Edits commit directly to <code>t0ry003/t0ry003.me</code> and
+              auto-deploy to GitHub Pages in ~30s.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Editor Panels -->
+        <div class="studio-panels">
+          <!-- Publish Status Banner -->
+          <div class="publish-bar" id="publish-bar">
+            <div class="publish-left">
+              <span class="dirty-dot" id="dirty-dot"></span>
+              <span class="publish-status" id="publish-status">All synced with GitHub</span>
+            </div>
+            <div class="publish-right">
+              <input
+                type="text"
+                id="commit-msg"
+                class="commit-input"
+                placeholder="Commit message…"
+                value="Update portfolio via Studio CMS"
+              />
+              <button type="button" class="btn btn-secondary" id="reload-btn" title="Reload latest from GitHub">
+                Reload
+              </button>
+              <button type="button" class="btn btn-primary" id="publish-btn" disabled>
+                Publish to GitHub
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 1: Profile & Metrics -->
+          <section class="panel" id="panel-profile">
+            <div class="panel-card">
+              <h2 class="panel-title">Identity &amp; Hero Copy</h2>
+              <p class="panel-sub">Updates both your main portfolio and Linktree bio automatically.</p>
+
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="f-name">Display Name</label>
+                  <input type="text" id="f-name" data-bind="identity.name" />
+                </div>
+                <div class="field">
+                  <label for="f-statusRole">Status Pill Role</label>
+                  <input type="text" id="f-statusRole" data-bind="identity.statusRole" />
+                </div>
+                <div class="field">
+                  <label for="f-roleHeadline">Hero Role Headline</label>
+                  <input type="text" id="f-roleHeadline" data-bind="identity.roleHeadline" />
+                </div>
+                <div class="field">
+                  <label for="f-location">Location</label>
+                  <input type="text" id="f-location" data-bind="identity.location" />
+                </div>
+                <div class="field">
+                  <label for="f-shortRole">Portrait Card — Role</label>
+                  <input type="text" id="f-shortRole" data-bind="identity.shortRole" />
+                </div>
+                <div class="field">
+                  <label for="f-specialty">Portrait Card — Specialty</label>
+                  <input type="text" id="f-specialty" data-bind="identity.specialty" />
+                </div>
+                <div class="field">
+                  <label for="f-company">Company</label>
+                  <input type="text" id="f-company" data-bind="identity.company" />
+                </div>
+                <div class="field">
+                  <label for="f-degreeShort">Degree Badge</label>
+                  <input type="text" id="f-degreeShort" data-bind="identity.degreeShort" />
+                </div>
+              </div>
+
+              <div class="field mt-16">
+                <label for="f-heroLead">Hero Description</label>
+                <textarea id="f-heroLead" rows="3" data-bind="identity.heroLead"></textarea>
+              </div>
+
+              <div class="field mt-16">
+                <label for="f-linktreeBio">Linktree Bio</label>
+                <textarea id="f-linktreeBio" rows="2" data-bind="identity.linktreeBio"></textarea>
+              </div>
+
+              <div class="field mt-16">
+                <label for="f-contactDesc">Contact Section Description</label>
+                <textarea id="f-contactDesc" rows="2" data-bind="identity.contactDesc"></textarea>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h2 class="panel-title">Contact Details</h2>
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="f-email">Email</label>
+                  <input type="email" id="f-email" data-bind="contact.email" />
+                </div>
+                <div class="field">
+                  <label for="f-discord">Discord Handle</label>
+                  <input type="text" id="f-discord" data-bind="contact.discord" />
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h2 class="panel-title">Hero Impact Strip (3 Metrics)</h2>
+              <div id="metrics-editor" class="stack-list"></div>
+            </div>
+          </section>
+
+          <!-- TAB 2: Experience & Focus -->
+          <section class="panel" id="panel-experience" hidden>
+            <div class="panel-card">
+              <h2 class="panel-title">Core Focus Pillars</h2>
+              <p class="panel-sub">The 3 specialty cards shown under 01 / Focus.</p>
+              <div id="focus-editor" class="stack-list"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head-row">
+                <div>
+                  <h2 class="panel-title">Experience</h2>
+                  <p class="panel-sub">One bullet per line in the Impact Bullets field.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" id="add-exp-btn">+ Add Role</button>
+              </div>
+              <div id="experience-editor" class="stack-list"></div>
+            </div>
+
+            <div class="panel-card">
+              <h2 class="panel-title">Education</h2>
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="f-edu-degree">Degree</label>
+                  <input type="text" id="f-edu-degree" data-bind="education.degree" />
+                </div>
+                <div class="field">
+                  <label for="f-edu-school">University</label>
+                  <input type="text" id="f-edu-school" data-bind="education.school" />
+                </div>
+                <div class="field">
+                  <label for="f-edu-period">Period</label>
+                  <input type="text" id="f-edu-period" data-bind="education.period" />
+                </div>
+                <div class="field">
+                  <label for="f-edu-thesis">Thesis Name</label>
+                  <input type="text" id="f-edu-thesis" data-bind="education.thesisName" />
+                </div>
+              </div>
+              <div class="field mt-16">
+                <label for="f-edu-summary">Summary</label>
+                <textarea id="f-edu-summary" rows="2" data-bind="education.summary"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: Projects -->
+          <section class="panel" id="panel-projects" hidden>
+            <div class="panel-card">
+              <div class="panel-head-row">
+                <div>
+                  <h2 class="panel-title">Selected Projects</h2>
+                  <p class="panel-sub">Add, edit, reorder, or remove portfolio project cards.</p>
+                </div>
+                <button type="button" class="btn btn-primary" id="add-project-btn">+ New Project</button>
+              </div>
+              <div id="projects-editor" class="stack-list"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: Spotify Playlists -->
+          <section class="panel" id="panel-spotify" hidden>
+            <div class="panel-card">
+              <h2 class="panel-title">Spotify Playlists Manager</h2>
+              <p class="panel-sub">
+                Directly manages <code>linktree/spotify/playlists.json</code>.
+                Paste any Spotify playlist URL to add it with live cover preview.
+              </p>
+
+              <form id="admin-add-playlist" class="inline-add-form">
+                <input
+                  type="url"
+                  id="admin-pl-url"
+                  placeholder="https://open.spotify.com/playlist/..."
+                  required
+                />
+                <input
+                  type="text"
+                  id="admin-pl-tag"
+                  placeholder="Genre / Tag (e.g. Rock)"
+                  maxlength="24"
+                />
+                <button type="submit" class="btn btn-primary">Add Playlist</button>
+              </form>
+
+              <div id="spotify-editor" class="stack-list mt-16"></div>
+            </div>
+          </section>
+
+          <!-- TAB 5: Resume PDF -->
+          <section class="panel" id="panel-resume" hidden>
+            <div class="panel-card">
+              <h2 class="panel-title">Resume PDF Upload</h2>
+              <p class="panel-sub">
+                Replaces <code>assets/cv/RaresOlteanu_Resume.pdf</code> directly
+                in GitHub — no manual commits needed.
+              </p>
+
+              <div class="resume-current">
+                <div>
+                  <div class="resume-filename">RaresOlteanu_Resume.pdf</div>
+                  <div class="resume-meta" id="current-pdf-meta">Checking live file…</div>
+                </div>
+                <a
+                  href="../assets/cv/RaresOlteanu_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-secondary"
+                >
+                  Open Current PDF ↗
+                </a>
+              </div>
+
+              <div class="dropzone" id="pdf-dropzone">
+                <input
+                  type="file"
+                  id="pdf-file-input"
+                  accept="application/pdf,.pdf"
+                  hidden
+                />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
+                <div class="dropzone-title">Drop a new Resume PDF here, or click to browse</div>
+                <div class="dropzone-sub">PDF format only · Max 20 MB</div>
+              </div>
+
+              <div class="staged-pdf" id="staged-pdf" hidden>
+                <div>
+                  <div class="resume-filename" id="staged-pdf-name"></div>
+                  <div class="resume-meta" id="staged-pdf-size"></div>
+                </div>
+                <div class="staged-pdf-actions">
+                  <button type="button" class="btn btn-secondary" id="clear-pdf-btn">Cancel</button>
+                  <button type="button" class="btn btn-primary" id="upload-pdf-btn">Upload &amp; Publish PDF</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./admin.js?v=2"></script>
+  </body>
+</html>

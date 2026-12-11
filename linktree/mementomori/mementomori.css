@@ -281,6 +281,93 @@ svg {
   padding-inline: 0;
 }
 
+.icon-btn--accent {
+  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--accent-sky);
+}
+
+.icon-btn--accent:hover {
+  border-color: var(--accent-sky);
+  background: var(--accent-sky-soft);
+  color: var(--accent-sky);
+}
+
+/* PDF Export Dropdown */
+.pdf-menu-wrap {
+  position: relative;
+}
+
+.pdf-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-tooltip);
+  z-index: 80;
+}
+
+.pdf-dropdown[hidden] {
+  display: none;
+}
+
+.pdf-dropdown-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 6px 10px 4px;
+}
+
+.pdf-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+
+.pdf-option:hover {
+  background: var(--bg-subtle);
+}
+
+.pdf-option strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.pdf-option small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.theme-swatch {
+  width: 24px;
+  height: 30px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+}
+
+.theme-swatch--dark {
+  background: linear-gradient(155deg, #09090b 65%, #38bdf8 100%);
+}
+
+.theme-swatch--light {
+  background: linear-gradient(155deg, #ffffff 65%, #0284c7 100%);
+}
+
 .icon-btn svg {
   width: 15px;
   height: 15px;

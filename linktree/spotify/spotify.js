@@ -550,19 +550,6 @@
     showToast("Added “" + meta.title + "”");
   });
 
-  /* Copy playlists.json snippet (for quick GitHub repo updates) */
-  document.getElementById("export-json-btn")?.addEventListener("click", function () {
-    const clean = state.playlists.map((p) => ({
-      url: p.url,
-      tag: p.tag || "Curated",
-    }));
-    const text = JSON.stringify(clean, null, 2);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
-    showToast("Copied playlists.json to clipboard");
-  });
-
   /* Shareable List URL */
   document.getElementById("share-collection-btn")?.addEventListener("click", function () {
     const url = new URL(window.location.href);

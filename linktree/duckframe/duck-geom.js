@@ -382,6 +382,21 @@
 
     const pt = (x, y, z) => [x - offX, y - offY, z];
 
+    // Interlocking dovetail joint positions along internal seams (between holes, at j * pitch)
+    function jointIndices(count) {
+      if (count >= 4) return [Math.round(count * 0.25), Math.round(count * 0.75)];
+      if (count >= 2) return [Math.floor(count * 0.5)];
+      return [];
+    }
+    const leftJoints = tile.mLeft === 0 ? new Set(jointIndices(tile.rows)) : new Set();
+    const rightJoints = tile.mRight === 0 ? jointIndices(tile.rows) : [];
+    const botJoints = tile.mBottom === 0 ? new Set(jointIndices(tile.cols)) : new Set();
+    const topJoints = tile.mTop === 0 ? jointIndices(tile.cols) : [];
+
+    const tabDepth = Math.min(2.1, pitch * 0.22);
+    const tipHalf = Math.min(1.65, pitch * 0.17);
+    const neckHalf = Math.min(1.15, pitch * 0.12);
+
     // Precompute unit square perimeter & unit circle points for SEG angles starting at 45°
     // Starting at -3*PI/4 hits all 4 square corners cleanly at indices 0, SEG/4, SEG/2, 3*SEG/4
     const sqPts = [];
@@ -395,6 +410,48 @@
       ciPts.push([ca * holeR, sa * holeR]);
     }
 
+    function cellSqPt(c, r, s) {
+      const cx = c * pitch + half;
+      const cy = r * pitch + half;
+      const si = s % SEG;
+      let px = cx + sqPts[si][0];
+      let py = cy + sqPts[si][1];
+
+      // Female dovetail cutouts along left seam (x = 0)
+      if (c === 0 && leftJoints.size > 0) {
+        if (leftJoints.has(r + 1)) {
+          const jy = (r + 1) * pitch;
+          if (si === 21) return [tabDepth, jy];
+          if (si === 22) return [tabDepth, jy - tipHalf];
+          if (si === 23) return [0, jy - neckHalf];
+        }
+        if (leftJoints.has(r)) {
+          const jy = r * pitch;
+          if (si === 0) return [tabDepth, jy];
+          if (si === 27) return [tabDepth, jy + tipHalf];
+          if (si === 26) return [0, jy + neckHalf];
+        }
+      }
+
+      // Female dovetail cutouts along bottom seam (y = 0)
+      if (r === 0 && botJoints.size > 0) {
+        if (botJoints.has(c + 1)) {
+          const jx = (c + 1) * pitch;
+          if (si === 7) return [jx, tabDepth];
+          if (si === 6) return [jx - tipHalf, tabDepth];
+          if (si === 5) return [jx - neckHalf, 0];
+        }
+        if (botJoints.has(c)) {
+          const jx = c * pitch;
+          if (si === 0) return [jx, tabDepth];
+          if (si === 1) return [jx + tipHalf, tabDepth];
+          if (si === 2) return [jx + neckHalf, 0];
+        }
+      }
+
+      return [px, py];
+    }
+
     // 1. Build every cell (annular top, hole cylinder wall, pocket floor OR bottom annulus)
     for (let r = 0; r < tile.rows; r++) {
       const cy = r * pitch + half;
@@ -405,11 +462,12 @@
 
         for (let s = 0; s < SEG; s++) {
           const sNext = (s + 1) % SEG;
-          const s0 = sqPts[s], s1 = sqPts[sNext];
+          const sp0 = cellSqPt(c, r, s);
+          const sp1 = cellSqPt(c, r, sNext);
           const c0 = ciPts[s], c1 = ciPts[sNext];
 
-          const topOut0 = pt(cx + s0[0], cy + s0[1], totalH);
-          const topOut1 = pt(cx + s1[0], cy + s1[1], totalH);
+          const topOut0 = pt(sp0[0], sp0[1], totalH);
+          const topOut1 = pt(sp1[0], sp1[1], totalH);
           const topIn0 = pt(cx + c0[0], cy + c0[1], totalH);
           const topIn1 = pt(cx + c1[0], cy + c1[1], totalH);
 
@@ -423,16 +481,16 @@
 
           if (isThrough) {
             // Bottom annular deck (-Z normal)
-            const botOut0 = pt(cx + s0[0], cy + s0[1], 0);
-            const botOut1 = pt(cx + s1[0], cy + s1[1], 0);
+            const botOut0 = pt(sp0[0], sp0[1], 0);
+            const botOut1 = pt(sp1[0], sp1[1], 0);
             addQuad(verts, lowIn0, lowIn1, botOut1, botOut0);
           } else {
             // Recessed glue pocket circular floor (+Z normal)
             addTri(verts, centerFloor, lowIn0, lowIn1);
 
             // Solid bottom cell face (-Z normal) matching outer perimeter vertices exactly!
-            const botOut0 = pt(cx + s0[0], cy + s0[1], 0);
-            const botOut1 = pt(cx + s1[0], cy + s1[1], 0);
+            const botOut0 = pt(sp0[0], sp0[1], 0);
+            const botOut1 = pt(sp1[0], sp1[1], 0);
             addTri(verts, centerBot, botOut1, botOut0);
           }
         }
@@ -470,10 +528,14 @@
             addQuad(verts, pIn0T, pIn1T, pOut1T, pOut0T); // +Z
             addQuad(verts, pIn0B, pOut0B, pOut1B, pIn1B); // -Z
             addQuad(verts, pOut0B, pOut0T, pOut1T, pOut1B); // +Y outer wall
+            if (c === 0 && k === 0 && tile.mLeft === 0) addQuad(verts, pIn0B, pOut0B, pOut0T, pIn0T);
+            if (c === tile.cols - 1 && k === segSide - 1 && tile.mRight === 0) addQuad(verts, pIn1B, pIn1T, pOut1T, pOut1B);
           } else {
             addQuad(verts, pOut0T, pOut1T, pIn1T, pIn0T); // +Z
             addQuad(verts, pOut0B, pIn0B, pIn1B, pOut1B); // -Z
             addQuad(verts, pOut0B, pOut1B, pOut1T, pOut0T); // -Y outer wall
+            if (c === 0 && k === 0 && tile.mLeft === 0) addQuad(verts, pOut0B, pIn0B, pIn0T, pOut0T);
+            if (c === tile.cols - 1 && k === segSide - 1 && tile.mRight === 0) addQuad(verts, pOut1B, pOut1T, pIn1T, pIn1B);
           }
           void t0; void t1; void xA; void xB;
         }
@@ -501,10 +563,14 @@
             addQuad(verts, pIn0T, pOut0T, pOut1T, pIn1T); // +Z
             addQuad(verts, pIn0B, pIn1B, pOut1B, pOut0B); // -Z
             addQuad(verts, pOut0B, pOut1B, pOut1T, pOut0T); // +X outer wall
+            if (r === 0 && k === 0 && tile.mBottom === 0) addQuad(verts, pIn0B, pOut0B, pOut0T, pIn0T);
+            if (r === tile.rows - 1 && k === segSide - 1 && tile.mTop === 0) addQuad(verts, pIn1B, pIn1T, pOut1T, pOut1B);
           } else {
             addQuad(verts, pOut0T, pIn0T, pIn1T, pOut1T); // +Z
             addQuad(verts, pOut0B, pOut1B, pIn1B, pIn0B); // -Z
             addQuad(verts, pOut0B, pOut0T, pOut1T, pOut1B); // -X outer wall
+            if (r === 0 && k === 0 && tile.mBottom === 0) addQuad(verts, pOut0B, pIn0B, pIn0T, pOut0T);
+            if (r === tile.rows - 1 && k === segSide - 1 && tile.mTop === 0) addQuad(verts, pOut1B, pOut1T, pIn1T, pIn1B);
           }
         }
       }
@@ -529,10 +595,9 @@
     if (tile.mBottom > 0) addBorderStripX(0, -tile.mBottom, false);
     else {
       for (let c = 0; c < tile.cols; c++) {
-        const cx = c * pitch + half;
         for (let k = 0; k < segSide; k++) {
-          const ex0 = cx + sqPts[k][0], ex1 = cx + sqPts[k + 1][0];
-          addQuad(verts, pt(ex0, 0, 0), pt(ex1, 0, 0), pt(ex1, 0, totalH), pt(ex0, 0, totalH));
+          const sp0 = cellSqPt(c, 0, k), sp1 = cellSqPt(c, 0, k + 1);
+          addQuad(verts, pt(sp0[0], sp0[1], 0), pt(sp1[0], sp1[1], 0), pt(sp1[0], sp1[1], totalH), pt(sp0[0], sp0[1], totalH));
         }
       }
     }
@@ -551,10 +616,11 @@
     if (tile.mLeft > 0) addBorderStripY(0, -tile.mLeft, false);
     else {
       for (let r = 0; r < tile.rows; r++) {
-        const cy = r * pitch + half;
         for (let k = 0; k < segSide; k++) {
-          const ey0 = cy + sqPts[segSide + k][1], ey1 = cy + sqPts[segSide + k + 1][1];
-          addQuad(verts, pt(0, ey0, 0), pt(0, ey0, totalH), pt(0, ey1, totalH), pt(0, ey1, 0));
+          // Left edge goes downward from s=21 to s=28(=0)
+          const sp0 = cellSqPt(0, r, 3 * segSide + k);
+          const sp1 = cellSqPt(0, r, 3 * segSide + k + 1);
+          addQuad(verts, pt(sp0[0], sp0[1], 0), pt(sp1[0], sp1[1], 0), pt(sp1[0], sp1[1], totalH), pt(sp0[0], sp0[1], totalH));
         }
       }
     }
@@ -569,6 +635,43 @@
         }
       }
     }
+
+    // Male interlocking dovetail tabs on right (x = gridW) and top (y = gridH) internal seams
+    const mDepth = Math.max(0.8, tabDepth - 0.18);
+    const mNeck = Math.max(0.5, neckHalf - 0.16);
+    const mTip = Math.max(0.7, tipHalf - 0.18);
+    function addDovetailPrism(xBase, yBase, isHorizontal) {
+      // Closed 6-sided trapezoidal prism overlapping 0.02mm into tile wall
+      const ov = 0.02;
+      let q2d;
+      if (isHorizontal) {
+        // Protrudes +X from xBase - ov to xBase + mDepth
+        q2d = [
+          [xBase - ov, yBase - mNeck],
+          [xBase + mDepth, yBase - mTip],
+          [xBase + mDepth, yBase + mTip],
+          [xBase - ov, yBase + mNeck],
+        ];
+      } else {
+        // Protrudes +Y from yBase - ov to yBase + mDepth
+        q2d = [
+          [xBase + mNeck, yBase - ov],
+          [xBase + mTip, yBase + mDepth],
+          [xBase - mTip, yBase + mDepth],
+          [xBase - mNeck, yBase - ov],
+        ];
+      }
+      const b = q2d.map((p) => pt(p[0], p[1], 0));
+      const t = q2d.map((p) => pt(p[0], p[1], totalH));
+      addQuad(verts, t[0], t[1], t[2], t[3]); // +Z
+      addQuad(verts, b[0], b[3], b[2], b[1]); // -Z
+      for (let i = 0; i < 4; i++) {
+        const ni = (i + 1) % 4;
+        addQuad(verts, b[i], b[ni], t[ni], t[i]);
+      }
+    }
+    rightJoints.forEach((j) => addDovetailPrism(gridW, j * pitch, true));
+    topJoints.forEach((j) => addDovetailPrism(j * pitch, gridH, false));
 
     // 4 Corner margin squares (when adjacent margins exist)
     addCornerBlock(-tile.mLeft, 0, -tile.mBottom, 0, true, false, true, false);

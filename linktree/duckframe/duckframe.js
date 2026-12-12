@@ -760,7 +760,7 @@
 
     const fitText =
       Math.round(tiling.totalW) + " × " + Math.round(tiling.totalH) + " mm · " +
-      (basePlates === 1 ? "1 single sheet" : basePlates + " printer tiles");
+      (basePlates === 1 ? "1 single sheet" : basePlates + " interlocking dovetail tiles");
     setText("plate-fit-badge", fitText);
     setText("baseplate-tile-meta", Math.round(tiling.totalW) + "×" + Math.round(tiling.totalH) + "×" + state.sheetThickMm.toFixed(1) + " mm");
     setText("single-duck-meta", dims.w.toFixed(1) + "×" + dims.l.toFixed(1) + "×" + dims.h.toFixed(1) + " mm");
@@ -1222,20 +1222,65 @@
     }
   }
 
+  function buildTilePositionLabel(tile) {
+    const vPos = tile.tilesY === 1 ? "" : tile.ty === 0 ? "bottom" : tile.ty === tile.tilesY - 1 ? "top" : "row" + (tile.ty + 1);
+    const hPos = tile.tilesX === 1 ? "" : tile.tx === 0 ? "left" : tile.tx === tile.tilesX - 1 ? "right" : "col" + (tile.tx + 1);
+    return [vPos, hPos].filter(Boolean).join("-") || "full";
+  }
+
+  function buildTileAssemblyTxt(tiling) {
+    if (tiling.tiles.length <= 1) return "Single-piece baseplate sheet (no tile assembly needed).\n";
+    const lines = [
+      "INTERLOCKING DOVETAIL TILE ASSEMBLY MAP (" + tiling.tilesX + " cols x " + tiling.tilesY + " rows)",
+      "================================================================",
+      "Print each tile flat on your PEI bed, then snap the dovetail tabs together",
+      "on a flat table before gluing onto your shadowbox backing board.",
+      "",
+      "GRID LAYOUT (Looking from the FRONT, Top of picture is UP):",
+      "",
+    ];
+    for (let ty = tiling.tilesY - 1; ty >= 0; ty--) {
+      const rowCells = [];
+      for (let tx = 0; tx < tiling.tilesX; tx++) {
+        const idx = ty * tiling.tilesX + tx;
+        const tile = tiling.tiles[idx];
+        rowCells.push("[ Tile " + (idx + 1) + ": r" + (ty + 1) + "c" + (tx + 1) + " (" + tile.cols + "x" + tile.rows + ") ]");
+      }
+      lines.push("  " + rowCells.join(" == "));
+      if (ty > 0) lines.push("         ||                      ||");
+    }
+    lines.push(
+      "",
+      "NOTES:",
+      "  - Male dovetail tabs are on the RIGHT and TOP internal edges.",
+      "  - Matching female dovetail sockets (+0.18 mm clearance) are on LEFT and BOTTOM.",
+      "  - If tight, press straight down on a flat table or lightly deburr the tab corners.",
+      "  - Optional: add a tiny drop of CA superglue inside each dovetail joint, then",
+      "    glue the assembled sheet onto your mat/backing board."
+    );
+    return lines.join("\n");
+  }
+
   function buildBambuReadmeTxt() {
     const N = state.gridSize;
     const printer = DuckGeom.getPrinterProfile(state.printer);
     const dims = DuckGeom.getDuckDimensionsMm(state.pitchMm);
     const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
     const lines = [
-      "DUCK FRAME STUDIO — " + printer.name.toUpperCase() + " PRINT GUIDE",
-      "=================================================",
-      "",
+      "DUCK FRAME STUDIO — COMPLETE PRINT & ASSEMBLY PACK",
+      "==================================================",
       "Target Printer:     " + printer.name + " (" + printer.bedW + " x " + printer.bedH + " mm)",
       "Mosaic Grid:        " + N + " x " + N + " (" + (N * N) + " ducks total)",
       "Duck Pitch:         " + state.pitchMm.toFixed(1) + " mm",
-      "Single Duck Size:   " + dims.w.toFixed(1) + " x " + dims.l.toFixed(1) + " x " + dims.h.toFixed(1) + " mm (Round base: " + dims.baseDia.toFixed(1) + " mm)",
+      "Single Duck Size:   " + dims.w.toFixed(1) + " x " + dims.l.toFixed(1) + " x " + dims.h.toFixed(1) + " mm (Round peg: " + dims.baseDia.toFixed(1) + " mm)",
       "Base Sheet:         " + Math.round(tiling.totalW) + " x " + Math.round(tiling.totalH) + " x " + state.sheetThickMm.toFixed(1) + " mm (" + state.socketMode + ", +" + state.clearanceMm.toFixed(2) + " mm clearance)",
+      "",
+      "FOLDER ORDER (PRINT & ASSEMBLE IN THIS ORDER):",
+      "  01-Test-Print/        -> Print 1 single duck first to verify fit & finish",
+      "  02-Base-Sheet-Tiles/  -> Print baseplate sheet(s) in Matte Charcoal Black",
+      "                           (multi-tile sheets snap together via dovetail tabs)",
+      "  03-Ducks-By-Color/    -> Print each single-color duck bed (no AMS needed!)",
+      "  04-Assembly-Guide/    -> Printable PDF + PNG placement map & tile diagram",
       "",
       "RECOMMENDED BAMBU STUDIO SETTINGS (0.4 mm NOZZLE, PLA):",
       "  - Layer height:   0.16 mm Optimal (or 0.20 mm Standard for faster batch)",
@@ -1254,8 +1299,26 @@
         " -> " + u.plates + " plate(s), ~" + u.grams + "g PLA"
       );
     });
-    lines.push("", "GLUE TIP:", "  Apply a tiny drop of CA superglue inside each round pocket on the black sheet and drop each duck in with its beak pointing UP, following the Assembly Guide PDF/PNG.");
+    if (tiling.tiles.length > 1) {
+      lines.push("", buildTileAssemblyTxt(tiling));
+    }
+    lines.push("", "GLUE TIP:", "  Snap the base sheet tiles together first, then apply a tiny drop of CA superglue inside each hole and drop each duck in with its beak pointing UP, following 04-Assembly-Guide.");
     return lines.join("\n");
+  }
+
+  function dataUrlToBytes(dataUrl) {
+    const bin = atob(dataUrl.split(",")[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function buildGuidePngBytes() {
+    const out = document.createElement("canvas");
+    out.width = 1400;
+    out.height = 1620;
+    drawGuideToCanvas(out, true);
+    return dataUrlToBytes(out.toDataURL("image/png"));
   }
 
   function downloadFullZipPack() {
@@ -1264,14 +1327,14 @@
       const N = state.gridSize;
       const entries = [];
 
-      // 00 Single Duck
+      // 01-Test-Print
       const singleVerts = DuckGeom.buildScaledDuckVerts(state.pitchMm, "single");
       entries.push({
-        name: "00-single-duck-" + state.pitchMm.toFixed(1) + "mm.stl",
+        name: "01-Test-Print/single-mini-duck-" + state.pitchMm.toFixed(1) + "mm.stl",
         data: DuckGeom.vertsToBinarySTL(singleVerts, "Single Mini Duck"),
       });
 
-      // 01 Baseplate Sheet (single or printer tiles)
+      // 02-Base-Sheet-Tiles
       const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
       const bpOpts = {
         pitchMm: state.pitchMm,
@@ -1281,33 +1344,56 @@
       };
       tiling.tiles.forEach((tile, idx) => {
         const bv = DuckGeom.buildBaseplateTileVerts(tile, bpOpts);
+        const posLabel = buildTilePositionLabel(tile);
         const name =
           tiling.tiles.length === 1
-            ? "01-baseplate-sheet-" + N + "x" + N + ".stl"
-            : "01-baseplate-tile-" + (idx + 1) + "-r" + (tile.ty + 1) + "c" + (tile.tx + 1) + ".stl";
+            ? "02-Base-Sheet-Tiles/baseplate-sheet-" + N + "x" + N + ".stl"
+            : "02-Base-Sheet-Tiles/tile-" + (idx + 1) + "-r" + (tile.ty + 1) + "c" + (tile.tx + 1) + "-" + posLabel + ".stl";
         entries.push({ name, data: DuckGeom.vertsToBinarySTL(bv, name) });
       });
+      if (tiling.tiles.length > 1) {
+        entries.push({
+          name: "02-Base-Sheet-Tiles/TILE-ASSEMBLY-MAP.txt",
+          data: buildTileAssemblyTxt(tiling),
+        });
+      }
 
-      // 02 Per-color packed duck plates
+      // 03-Ducks-By-Color
       state.usedSpools.forEach((u) => {
+        const codePad = String(u.code).padStart(2, "0");
         for (let p = 0; p < u.plates; p++) {
           const remaining = u.printCount - p * u.maxPerPlate;
           const batchCount = Math.min(u.maxPerPlate, remaining);
           const { verts } = DuckGeom.buildDuckPlateVerts(batchCount, state.pitchMm, state.printer);
-          const name = "02-plate-c" + u.code + "-" + slugify(u.spool.name) + "-p" + (p + 1) + "-" + batchCount + "ducks.stl";
+          const name =
+            "03-Ducks-By-Color/" + codePad + "-" + slugify(u.spool.name) +
+            "-plate-" + (p + 1) + "-of-" + u.plates + "-" + batchCount + "ducks.stl";
           entries.push({ name, data: DuckGeom.vertsToBinarySTL(verts, name) });
         }
       });
 
-      // 03 Slicing README
+      // 04-Assembly-Guide (PDF + PNG + README)
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const pdfDoc = buildGuidePdfDoc();
+        if (pdfDoc) {
+          entries.push({
+            name: "04-Assembly-Guide/duck-frame-assembly-guide-" + N + "x" + N + ".pdf",
+            data: new Uint8Array(pdfDoc.output("arraybuffer")),
+          });
+        }
+      }
       entries.push({
-        name: "README-bambu-" + state.printer + ".txt",
+        name: "04-Assembly-Guide/duck-frame-assembly-guide-" + N + "x" + N + ".png",
+        data: buildGuidePngBytes(),
+      });
+      entries.push({
+        name: "04-Assembly-Guide/README-bambu-" + state.printer + ".txt",
         data: buildBambuReadmeTxt(),
       });
 
       const zip = DuckGeom.buildZipBlob(entries);
       triggerBlobDownload(zip, "duck-frame-bambu-" + state.printer + "-" + N + "x" + N + ".zip");
-      showToast("Downloaded full Bambu Studio pack (" + entries.length + " files)");
+      showToast("Downloaded complete pack (" + entries.length + " files in 4 folders)");
     }, 30);
   }
 
@@ -1323,11 +1409,8 @@
     showToast("Downloaded assembly guide PNG");
   }
 
-  function downloadGuidePDF() {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      showToast("PDF library not loaded yet");
-      return;
-    }
+  function buildGuidePdfDoc() {
+    if (!window.jspdf || !window.jspdf.jsPDF) return null;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
     const N = state.gridSize;
@@ -1449,7 +1532,97 @@
     doc.setTextColor(130, 136, 148);
     doc.text("Glue each duck with beak pointing UP into its matching round socket.  |  t0ry003.me/linktree/duckframe", M, 289);
 
-    doc.save("duck-frame-assembly-guide-" + N + "x" + N + ".pdf");
+    // Page 2: Interlocking Base Sheet Tile Assembly Map (when multi-tile)
+    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
+    if (tiling.tiles.length > 1) {
+      doc.addPage();
+      doc.setFillColor(255, 255, 255);
+      doc.rect(0, 0, 210, 297, "F");
+
+      doc.setTextColor(12, 12, 16);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("BASE SHEET TILE ASSEMBLY MAP", M, 20);
+
+      doc.setFont("courier", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(90, 96, 108);
+      doc.text(
+        tiling.tilesX + " x " + tiling.tilesY + " INTERLOCKING DOVETAIL TILES  |  TOTAL " +
+        Math.round(tiling.totalW) + " x " + Math.round(tiling.totalH) + " mm",
+        M,
+        26
+      );
+
+      const mapBox = 148;
+      const mx0 = (W - mapBox) * 0.5;
+      const my0 = 40;
+      const tw = mapBox / tiling.tilesX;
+      const th = mapBox / tiling.tilesY;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(30, 32, 40);
+      doc.text("TOP OF PICTURE (BEAKS POINT UP)", W * 0.5, my0 - 4, { align: "center" });
+
+      for (let ty = tiling.tilesY - 1; ty >= 0; ty--) {
+        for (let tx = 0; tx < tiling.tilesX; tx++) {
+          const idx = ty * tiling.tilesX + tx;
+          const tile = tiling.tiles[idx];
+          const px = mx0 + tx * tw;
+          const py = my0 + (tiling.tilesY - 1 - ty) * th;
+
+          doc.setFillColor(242, 244, 248);
+          doc.setDrawColor(40, 44, 56);
+          doc.setLineWidth(0.5);
+          doc.rect(px + 1, py + 1, tw - 2, th - 2, "FD");
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(12);
+          doc.setTextColor(15, 16, 22);
+          doc.text("Tile " + (idx + 1), px + tw * 0.5, py + th * 0.44, { align: "center" });
+
+          doc.setFont("courier", "bold");
+          doc.setFontSize(9);
+          doc.setTextColor(80, 86, 98);
+          doc.text("r" + (ty + 1) + "c" + (tx + 1) + " (" + buildTilePositionLabel(tile) + ")", px + tw * 0.5, py + th * 0.54, { align: "center" });
+
+          doc.setFont("courier", "normal");
+          doc.setFontSize(8);
+          doc.text(tile.cols + " x " + tile.rows + " holes", px + tw * 0.5, py + th * 0.63, { align: "center" });
+        }
+      }
+
+      let ny = my0 + mapBox + 14;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(18, 18, 22);
+      doc.text("HOW TO ASSEMBLE THE TILES:", M, ny);
+      ny += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(55, 60, 70);
+      [
+        "1. Lay the printed black tiles on a flat table matching the map above.",
+        "2. Align the protruding dovetail tabs (right & top seams) with the matching sockets (left & bottom).",
+        "3. Press the dovetail joints straight down flat on the table until all seams sit flush.",
+        "4. Glue the assembled black sheet onto your white mat / shadowbox backing board.",
+        "5. Drop a tiny dot of CA superglue in each hole and seat the ducks following Page 1.",
+      ].forEach((line, i) => {
+        doc.text(line, M, ny + i * 5.5);
+      });
+    }
+
+    return doc;
+  }
+
+  function downloadGuidePDF() {
+    const doc = buildGuidePdfDoc();
+    if (!doc) {
+      showToast("PDF library not loaded yet");
+      return;
+    }
+    doc.save("duck-frame-assembly-guide-" + state.gridSize + "x" + state.gridSize + ".pdf");
     showToast("Downloaded A4 Assembly Guide PDF");
   }
 

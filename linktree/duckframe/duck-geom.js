@@ -528,14 +528,14 @@
             addQuad(verts, pIn0T, pIn1T, pOut1T, pOut0T); // +Z
             addQuad(verts, pIn0B, pOut0B, pOut1B, pIn1B); // -Z
             addQuad(verts, pOut0B, pOut0T, pOut1T, pOut1B); // +Y outer wall
-            if (c === 0 && k === 0 && tile.mLeft === 0) addQuad(verts, pIn0B, pOut0B, pOut0T, pIn0T);
-            if (c === tile.cols - 1 && k === segSide - 1 && tile.mRight === 0) addQuad(verts, pIn1B, pIn1T, pOut1T, pOut1B);
+            if (c === 0 && k === 0 && tile.mLeft === 0) addQuad(verts, pIn0B, pIn0T, pOut0T, pOut0B); // -X
+            if (c === tile.cols - 1 && k === segSide - 1 && tile.mRight === 0) addQuad(verts, pIn1B, pOut1B, pOut1T, pIn1T); // +X
           } else {
             addQuad(verts, pOut0T, pOut1T, pIn1T, pIn0T); // +Z
             addQuad(verts, pOut0B, pIn0B, pIn1B, pOut1B); // -Z
             addQuad(verts, pOut0B, pOut1B, pOut1T, pOut0T); // -Y outer wall
-            if (c === 0 && k === 0 && tile.mLeft === 0) addQuad(verts, pOut0B, pIn0B, pIn0T, pOut0T);
-            if (c === tile.cols - 1 && k === segSide - 1 && tile.mRight === 0) addQuad(verts, pOut1B, pOut1T, pIn1T, pIn1B);
+            if (c === 0 && k === 0 && tile.mLeft === 0) addQuad(verts, pOut0B, pOut0T, pIn0T, pIn0B); // -X
+            if (c === tile.cols - 1 && k === segSide - 1 && tile.mRight === 0) addQuad(verts, pOut1B, pIn1B, pIn1T, pOut1T); // +X
           }
           void t0; void t1; void xA; void xB;
         }

@@ -673,17 +673,17 @@ def build_duckframe_og_html() -> str:
     body = f"""
       <div class="split">
         <div class="left">
-          <div class="pill mono">Bambu Lab A1 mini · 180 × 180 mm · Manifold STL</div>
-          <h1>Duck Frame 3D</h1>
-          <p class="sub">Convert any picture into a 3D-printed mini duck mosaic — fewer PLA spools, interactive 3D preview, single-color duck plates &amp; thin glue sheet STLs.</p>
+          <div class="pill mono">Bambu Lab A1 mini · A1 · P1S · X1C · H2D</div>
+          <h1>Duck Frame Studio</h1>
+          <p class="sub">Convert any photo, pixel art, or logo into a 3D-printed mini rubber duck mosaic — smart PLA spool reduction, interlocking dovetail tiles &amp; A4 guide PDF.</p>
           <div class="badges">
-            <span class="bchip mono">Support-Free Ducks</span>
-            <span class="bchip mono">Round Socket Sheet</span>
-            <span class="bchip mono">A4 Guide PDF</span>
+            <span class="bchip mono">Classic Duck STL</span>
+            <span class="bchip mono">Dovetail Stencil Sheet</span>
+            <span class="bchip mono">2-Page Guide PDF</span>
           </div>
           <div class="footer-bar" style="margin-top:auto;">
             <span class="mono domain">t0ry003.me/linktree/duckframe</span>
-            <span class="mono">Bambu Studio Ready · ZIP Pack</span>
+            <span class="mono">4-Folder Bambu Studio ZIP</span>
           </div>
         </div>
         <div class="frame-wrap">{mosaic_svg}</div>

@@ -27,9 +27,17 @@
 
   let spools = DEFAULT_SPOOLS.map((s) => ({ ...s }));
 
+  const SAMPLE_ASSETS = {
+    mario: "./samples/mario.svg",
+    duck: "./samples/duck.svg",
+    gtavi: "./samples/gtavi.jpg",
+    heart: "./samples/heart.svg",
+  };
+
   const state = {
     sourceMode: "sample", // "sample" | "image"
-    sampleKey: "plumber",
+    sampleKey: "mario",
+    designName: "mario",
     uploadedImage: null,
     printer: "a1mini",
     samplingMode: "logo", // "logo" | "photo"
@@ -1194,8 +1202,20 @@
     }, 20);
   }
 
+  function buildDesignSlug() {
+    return slugify(state.designName || state.sampleKey || "mosaic");
+  }
+
+  function buildFileStamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+  }
+
   function downloadBaseplateSTLs() {
     const N = state.gridSize;
+    const design = buildDesignSlug();
+    const stamp = buildFileStamp();
     const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
     const opts = {
       pitchMm: state.pitchMm,
@@ -1206,7 +1226,7 @@
 
     if (tiling.tiles.length === 1) {
       const verts = DuckGeom.buildBaseplateTileVerts(tiling.tiles[0], opts);
-      const fname = "duck-baseplate-" + N + "x" + N + "-" + state.socketMode + ".stl";
+      const fname = "duckframe-" + design + "-baseplate-" + N + "x" + N + "-" + state.socketMode + "-" + stamp + ".stl";
       const stl = DuckGeom.vertsToBinarySTL(verts, fname);
       triggerBlobDownload(new Blob([stl], { type: "application/octet-stream" }), fname);
       showToast("Downloaded thin socket baseplate STL");
@@ -1216,9 +1236,10 @@
         const fname = "baseplate-tile-r" + (tile.ty + 1) + "c" + (tile.tx + 1) + ".stl";
         return { name: fname, data: DuckGeom.vertsToBinarySTL(verts, fname) };
       });
+      entries.push({ name: "TILE-ASSEMBLY-MAP.txt", data: buildTileAssemblyTxt(tiling) });
       const zip = DuckGeom.buildZipBlob(entries);
-      triggerBlobDownload(zip, "duck-baseplate-tiles-" + N + "x" + N + ".zip");
-      showToast("Downloaded " + entries.length + " A1 mini baseplate tiles (.zip)");
+      triggerBlobDownload(zip, "duckframe-" + design + "-tiles-" + N + "x" + N + "-" + stamp + ".zip");
+      showToast("Downloaded " + tiling.tiles.length + " interlocking baseplate tiles (.zip)");
     }
   }
 
@@ -1392,8 +1413,9 @@
       });
 
       const zip = DuckGeom.buildZipBlob(entries);
-      triggerBlobDownload(zip, "duck-frame-bambu-" + state.printer + "-" + N + "x" + N + ".zip");
-      showToast("Downloaded complete pack (" + entries.length + " files in 4 folders)");
+      const zipName = "duckframe-" + buildDesignSlug() + "-" + state.printer + "-" + N + "x" + N + "-" + buildFileStamp() + ".zip";
+      triggerBlobDownload(zip, zipName);
+      showToast("Downloaded " + zipName + " (" + entries.length + " files in 4 folders)");
     }, 30);
   }
 
@@ -1403,7 +1425,7 @@
     out.height = 1620;
     drawGuideToCanvas(out, true);
     const a = document.createElement("a");
-    a.download = "duck-frame-assembly-guide-" + state.gridSize + "x" + state.gridSize + ".png";
+    a.download = "duckframe-" + buildDesignSlug() + "-guide-" + state.gridSize + "x" + state.gridSize + "-" + buildFileStamp() + ".png";
     a.href = out.toDataURL("image/png");
     a.click();
     showToast("Downloaded assembly guide PNG");
@@ -1622,7 +1644,7 @@
       showToast("PDF library not loaded yet");
       return;
     }
-    doc.save("duck-frame-assembly-guide-" + state.gridSize + "x" + state.gridSize + ".pdf");
+    doc.save("duckframe-" + buildDesignSlug() + "-guide-" + state.gridSize + "x" + state.gridSize + "-" + buildFileStamp() + ".pdf");
     showToast("Downloaded A4 Assembly Guide PDF");
   }
 
@@ -1660,6 +1682,7 @@
       img.onload = () => {
         state.uploadedImage = img;
         state.sourceMode = "image";
+        state.designName = (file.name || "photo").replace(/\.[^.]+$/, "");
         document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("is-active"));
         quantizeGrid();
         showToast("Converted photo into " + state.usedSpools.length + " filament colors");
@@ -1692,13 +1715,34 @@
     }
   });
 
-  // Sample presets
+  // Sample presets (real high-res pixel art & logo assets -> works cleanly at any grid resolution!)
+  function loadSamplePreset(key) {
+    state.sampleKey = key;
+    state.designName = key;
+    const url = SAMPLE_ASSETS[key];
+    if (url) {
+      const img = new Image();
+      img.onload = () => {
+        if (state.sampleKey !== key) return;
+        state.uploadedImage = img;
+        state.sourceMode = "image";
+        quantizeGrid();
+      };
+      img.onerror = () => {
+        state.sourceMode = "sample";
+        quantizeGrid();
+      };
+      img.src = url;
+    } else {
+      state.sourceMode = "sample";
+      quantizeGrid();
+    }
+  }
+
   document.querySelectorAll(".preset-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
-      state.sourceMode = "sample";
-      state.sampleKey = chip.dataset.sample;
       document.querySelectorAll(".preset-chip").forEach((c) => c.classList.toggle("is-active", c === chip));
-      quantizeGrid();
+      loadSamplePreset(chip.dataset.sample);
     });
   });
 
@@ -1825,6 +1869,6 @@
 
   /* Bootstrap */
   initThree();
-  quantizeGrid();
+  loadSamplePreset("mario");
   setCameraPreset("angle");
 })();

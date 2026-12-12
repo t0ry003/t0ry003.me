@@ -61,33 +61,34 @@
 
   function duckUnitSDF(x, y, z) {
     // 1. Flat circular pedestal base (sits inside round socket hole on sheet!)
-    // Slight 0.025 unit bottom chamfer prevents elephant's foot fit issues
-    const baseR = 0.33 - Math.max(0, 0.04 - z) * 0.45;
-    const dBase = sdCylinderZ(x, y, z, 0, -0.02, -0.04, 0.24, baseR);
+    // Clean elephant's-foot chamfer at the bottom so it drops into pockets effortlessly
+    const baseR = 0.34 - Math.max(0, 0.05 - z) * 0.45;
+    const dBase = sdCylinderZ(x, y, z, 0, -0.02, -0.04, 0.22, baseR);
 
     // 2. Plump chubby duck body
-    const dBody = sdEllipsoid(x, y, z, 0, -0.03, 0.42, 0.41, 0.44, 0.34);
+    const dBody = sdEllipsoid(x, y, z, 0, -0.03, 0.41, 0.40, 0.43, 0.33);
 
-    // 3. Cute upturned tail peak at the rear (-Y)
-    const dTail = sdCapsule(x, y, z, 0, -0.26, 0.44, 0, -0.45, 0.64, 0.14);
+    // 3. Cute upturned tail peak at the rear (-Y), 45+ deg overhang-safe
+    const dTail = sdCapsule(x, y, z, 0, -0.24, 0.42, 0, -0.43, 0.62, 0.135);
 
-    // 4. Subtle sculpted side wings (symmetrical ±X)
-    const dWing = sdEllipsoid(Math.abs(x), y, z, 0.31, -0.06, 0.43, 0.13, 0.24, 0.17);
+    // 4. Subtle sculpted side wings (symmetrical +-X)
+    const dWing = sdEllipsoid(Math.abs(x), y, z, 0.30, -0.06, 0.42, 0.125, 0.23, 0.165);
 
     // 5. Rounded head seamlessly blended over front-top of body
-    const dHead = sdSphere(x, y, z, 0, 0.15, 0.88, 0.285);
+    const dHead = sdSphere(x, y, z, 0, 0.14, 0.86, 0.28);
 
-    // 6. Support-free cute beak pointing forward (+Y) with gentle upward chin slope
-    const dBeakTop = sdCapsule(x, y, z, 0, 0.34, 0.86, 0, 0.49, 0.84, 0.095);
-    const dBeakChin = sdCapsule(x, y, z, 0, 0.28, 0.77, 0, 0.46, 0.82, 0.085);
-    const dBeak = smin(dBeakTop, dBeakChin, 0.06);
+    // 6. Support-free cute beak angled slightly upward (+Z) with generous neck chin blend
+    // Ensures >= 50 deg upward slope underneath so 0.4mm nozzle prints with zero drooping
+    const dBeakTop = sdCapsule(x, y, z, 0, 0.31, 0.85, 0, 0.47, 0.87, 0.092);
+    const dBeakChin = sdCapsule(x, y, z, 0, 0.22, 0.72, 0, 0.44, 0.84, 0.095);
+    const dBeak = smin(dBeakTop, dBeakChin, 0.07);
 
-    // Smooth organic blending (no hard creases, no overhangs > 45 deg)
+    // Smooth organic blending
     let d = smin(dBase, dBody, 0.10);
     d = smin(d, dTail, 0.14);
     d = smin(d, dWing, 0.08);
     d = smin(d, dHead, 0.15);
-    d = smin(d, dBeak, 0.06);
+    d = smin(d, dBeak, 0.075);
 
     // Crisp flat build-plate bottom cut at z = 0
     return Math.max(d, -z);
@@ -115,7 +116,7 @@
   function interpEdge(ax, ay, az, av, bx, by, bz, bv) {
     const denom = bv - av;
     const t = Math.abs(denom) < 1e-9 ? 0.5 : -av / denom;
-    const ct = Math.max(0.0001, Math.min(0.9999, t));
+    const ct = Math.max(0.01, Math.min(0.99, t));
     return [ax + (bx - ax) * ct, ay + (by - ay) * ct, az + (bz - az) * ct];
   }
 
@@ -235,18 +236,20 @@
       }
     }
 
-    // Clamp exact z=0 floor vertices cleanly (removes numerical -1e-6)
+    // Compute exact bounds & shift minimum Z cleanly to 0 (zero triangle collapse!)
     let minX = Infinity, maxX = -Infinity;
     let minY = Infinity, maxY = -Infinity;
     let minZ = Infinity, maxZ = -Infinity;
     for (let i = 0; i < verts.length; i += 3) {
-      if (verts[i + 2] < 0.002) verts[i + 2] = 0;
       if (verts[i] < minX) minX = verts[i];
       if (verts[i] > maxX) maxX = verts[i];
       if (verts[i + 1] < minY) minY = verts[i + 1];
       if (verts[i + 1] > maxY) maxY = verts[i + 1];
       if (verts[i + 2] < minZ) minZ = verts[i + 2];
       if (verts[i + 2] > maxZ) maxZ = verts[i + 2];
+    }
+    for (let i = 0; i < verts.length; i += 3) {
+      verts[i + 2] -= minZ;
     }
 
     return {
@@ -255,7 +258,7 @@
         w: maxX - minX,
         l: maxY - minY,
         h: maxZ - minZ,
-        baseDia: 0.66, // unit circular base diameter
+        baseDia: 0.68, // unit circular base diameter
       },
     };
   }
@@ -295,18 +298,30 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Bambu Lab A1 mini Single-Color Plate Auto-Packer (180 × 180 mm)
+     3. Bambu Lab Printer Profiles & Single-Color Plate Auto-Packer
      ------------------------------------------------------------------------ */
-  const A1_MINI_SAFE_MM = 166; // Leaves clean prime-line & edge clearance on 180x180 bed
+  const BAMBU_PRINTERS = {
+    a1mini: { name: "Bambu Lab A1 mini", bedW: 180, bedH: 180, safeW: 166, safeH: 166, maxTileMm: 172 },
+    a1:     { name: "Bambu Lab A1",      bedW: 256, bedH: 256, safeW: 240, safeH: 240, maxTileMm: 246 },
+    p1s:    { name: "Bambu Lab P1P / P1S", bedW: 256, bedH: 256, safeW: 240, safeH: 240, maxTileMm: 246 },
+    x1c:    { name: "Bambu Lab X1C / X1E", bedW: 256, bedH: 256, safeW: 240, safeH: 240, maxTileMm: 246 },
+    h2d:    { name: "Bambu Lab H2D",     bedW: 350, bedH: 320, safeW: 334, safeH: 304, maxTileMm: 314 },
+  };
 
-  function computePlatePacking(pitchMm) {
+  function getPrinterProfile(printerKey) {
+    return BAMBU_PRINTERS[printerKey] || BAMBU_PRINTERS.a1mini;
+  }
+
+  function computePlatePacking(pitchMm, printerKey) {
+    const p = getPrinterProfile(printerKey);
     const dims = getDuckDimensionsMm(pitchMm);
     const gapMm = 2.0; // Comfortable nozzle clearance for smooth retraction/no stringing
     const stepX = dims.w + gapMm;
     const stepY = dims.l + gapMm;
-    const maxCols = Math.max(1, Math.floor((A1_MINI_SAFE_MM + gapMm) / stepX));
-    const maxRows = Math.max(1, Math.floor((A1_MINI_SAFE_MM + gapMm) / stepY));
+    const maxCols = Math.max(1, Math.floor((p.safeW + gapMm) / stepX));
+    const maxRows = Math.max(1, Math.floor((p.safeH + gapMm) / stepY));
     return {
+      printer: p,
       maxCols,
       maxRows,
       maxPerPlate: maxCols * maxRows,
@@ -316,8 +331,8 @@
     };
   }
 
-  function buildDuckPlateVerts(count, pitchMm) {
-    const pack = computePlatePacking(pitchMm);
+  function buildDuckPlateVerts(count, pitchMm, printerKey) {
+    const pack = computePlatePacking(pitchMm, printerKey);
     const single = buildScaledDuckVerts(pitchMm, "plate");
     const cols = Math.min(pack.maxCols, Math.ceil(Math.sqrt(count)));
     const rows = Math.ceil(count / cols);
@@ -358,11 +373,12 @@
     out.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
   }
 
-  function computeBaseplateTiling(gridCols, gridRows, pitchMm) {
+  function computeBaseplateTiling(gridCols, gridRows, pitchMm, printerKey) {
+    const p = getPrinterProfile(printerKey);
     const margin = 3.0;
     const totalW = gridCols * pitchMm + margin * 2;
     const totalH = gridRows * pitchMm + margin * 2;
-    const maxTileMm = 172;
+    const maxTileMm = p.maxTileMm;
 
     const maxCellsPerAxis = Math.max(1, Math.floor((maxTileMm - margin * 2) / pitchMm));
     const tilesX = totalW <= maxTileMm ? 1 : Math.ceil(gridCols / maxCellsPerAxis);
@@ -758,7 +774,8 @@
   }
 
   window.DuckGeom = {
-    A1_MINI_SAFE_MM,
+    BAMBU_PRINTERS,
+    getPrinterProfile,
     getUnitDuck,
     getDuckDimensionsMm,
     buildScaledDuckVerts,

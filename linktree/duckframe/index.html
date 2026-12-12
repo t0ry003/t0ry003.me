@@ -77,7 +77,7 @@
     </script>
 
     <link rel="stylesheet" href="../../assets/css/motion.css?v=1" />
-    <link rel="stylesheet" href="./duckframe.css?v=1" />
+    <link rel="stylesheet" href="./duckframe.css?v=2" />
   </head>
 
   <body>
@@ -149,7 +149,7 @@
         <div class="df-intro">
           <div class="eyebrow-pill">
             <img src="./favicon.svg?v=1" alt="" width="16" height="16" class="eyebrow-icon" />
-            <span>Bambu Lab A1 mini (180 × 180 mm) · 100% Client-Side Manifold STL</span>
+            <span id="eyebrow-printer-label">Bambu Lab A1 mini (180 × 180 mm) · 100% Client-Side Manifold STL</span>
           </div>
           <h1 class="df-title">Duck Frame Studio</h1>
           <p class="df-lead">
@@ -194,6 +194,13 @@
               </div>
 
               <div class="sliders-2 mt-12">
+                <div class="field">
+                  <label for="sampling-mode-select">Edge &amp; Color Mode</label>
+                  <select id="sampling-mode-select">
+                    <option value="logo" selected>Logo / Sharp Edges (Minimalist)</option>
+                    <option value="photo">Photo Smooth</option>
+                  </select>
+                </div>
                 <div class="slider-field">
                   <div class="slider-head">
                     <label for="contrast-slider">Contrast</label>
@@ -201,12 +208,25 @@
                   </div>
                   <input type="range" id="contrast-slider" min="0.7" max="1.8" step="0.05" value="1.15" />
                 </div>
+              </div>
+
+              <div class="sliders-2 mt-10">
                 <div class="slider-field">
                   <div class="slider-head">
                     <label for="dither-slider">Dithering</label>
                     <span class="mono-val" id="dither-val">0%</span>
                   </div>
                   <input type="range" id="dither-slider" min="0" max="60" step="10" value="0" />
+                </div>
+                <div class="toggles-row" style="align-items:flex-end;">
+                  <label class="toggle-chip" title="Remove 1-duck edge noise on diagonal shapes like V or U">
+                    <input type="checkbox" id="opt-despeckle" checked />
+                    <span>Clean Edges</span>
+                  </label>
+                  <label class="toggle-chip" title="Mirror left &amp; right halves for symmetrical logos">
+                    <input type="checkbox" id="opt-symmetry" />
+                    <span>Mirror L↔R</span>
+                  </label>
                 </div>
               </div>
             </section>
@@ -239,11 +259,22 @@
               </form>
             </section>
 
-            <!-- 03 Bambu A1 mini Dimensions & Base Sheet -->
+            <!-- 03 Bambu Lab Printer & Sizing -->
             <section class="control-card">
               <div class="card-head">
-                <span class="step-label">03 / A1 mini Sizing &amp; Sheet</span>
+                <span class="step-label">03 / Bambu Printer &amp; Sheet</span>
                 <span class="mini-badge" id="plate-fit-badge">166 × 166 mm · 1 Plate</span>
+              </div>
+
+              <div class="field mb-12">
+                <label for="printer-select">Bambu Lab Printer Model</label>
+                <select id="printer-select">
+                  <option value="a1mini" selected>Bambu Lab A1 mini (180 × 180 mm)</option>
+                  <option value="a1">Bambu Lab A1 (256 × 256 mm)</option>
+                  <option value="p1s">Bambu Lab P1P / P1S (256 × 256 mm)</option>
+                  <option value="x1c">Bambu Lab X1C / X1E (256 × 256 mm)</option>
+                  <option value="h2d">Bambu Lab H2D (350 × 320 mm)</option>
+                </select>
               </div>
 
               <div class="field">
@@ -365,7 +396,7 @@
             <section class="plan-card">
               <div class="plan-head">
                 <div>
-                  <span class="step-label">Bambu Studio Print Plan (A1 mini · 180 × 180 mm)</span>
+                  <span class="step-label" id="plan-printer-heading">Bambu Studio Print Plan (A1 mini · 180 × 180 mm)</span>
                   <p class="plan-sub">
                     Every color is auto-packed onto single-color beds — drag STLs straight into Bambu Studio, no AMS required.
                   </p>
@@ -383,7 +414,7 @@
                     <tr>
                       <th>Code &amp; Color</th>
                       <th>Ducks</th>
-                      <th>A1 mini Plates</th>
+                      <th>Printer Plates</th>
                       <th>Est. PLA</th>
                       <th class="ta-right">Bambu STL</th>
                     </tr>
@@ -448,7 +479,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
     <script src="../../assets/js/motion.js?v=1"></script>
-    <script src="./duck-geom.js?v=1"></script>
-    <script src="./duckframe.js?v=1"></script>
+    <script src="./duck-geom.js?v=2"></script>
+    <script src="./duckframe.js?v=2"></script>
   </body>
 </html>

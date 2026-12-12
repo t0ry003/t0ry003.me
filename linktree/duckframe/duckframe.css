@@ -362,6 +362,7 @@ svg, canvas { display: block; }
 .mt-10 { margin-top: 10px; }
 .mt-12 { margin-top: 12px; }
 .mt-14 { margin-top: 14px; }
+.mb-12 { margin-bottom: 12px; }
 
 .sliders-2 {
   display: grid;

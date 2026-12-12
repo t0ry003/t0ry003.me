@@ -14,6 +14,7 @@
     { id: "sky", name: "Matte Ice Blue", hex: "#74b6de", enabled: true },
     { id: "marine", name: "Matte Marine Blue", hex: "#144296", enabled: true },
     { id: "red", name: "Matte Scarlet Red", hex: "#b82020", enabled: true },
+    { id: "purple", name: "Matte Plum", hex: "#9d34b8", enabled: true },
     { id: "brown", name: "Matte Dark Brown", hex: "#634224", enabled: true },
     { id: "peach", name: "Matte Desert Tan", hex: "#e8cfc0", enabled: true },
     { id: "yellow", name: "Matte Lemon Gold", hex: "#e5b824", enabled: true },
@@ -21,8 +22,7 @@
     { id: "black", name: "Matte Charcoal", hex: "#1d1e22", enabled: true },
     { id: "green", name: "Matte Grass Green", hex: "#2f855a", enabled: true },
     { id: "orange", name: "Matte Tangerine", hex: "#ea631c", enabled: true },
-    { id: "pink", name: "Matte Sakura Pink", hex: "#f28cb6", enabled: true },
-    { id: "gray", name: "Matte Ash Gray", hex: "#949aa6", enabled: true },
+    { id: "pink", name: "Matte Sakura Pink", hex: "#e953a3", enabled: true },
   ];
 
   let spools = DEFAULT_SPOOLS.map((s) => ({ ...s }));
@@ -31,6 +31,10 @@
     sourceMode: "sample", // "sample" | "image"
     sampleKey: "plumber",
     uploadedImage: null,
+    printer: "a1mini",
+    samplingMode: "logo", // "logo" | "photo"
+    despeckle: true,
+    symmetry: false,
     gridSize: 16,
     maxColors: 6,
     contrast: 1.15,
@@ -183,19 +187,82 @@
     const out = new Array(size * size);
     if (state.sourceMode === "image" && state.uploadedImage) {
       const img = state.uploadedImage;
+      const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+      const sx = ((img.naturalWidth || img.width) - side) * 0.5;
+      const sy = ((img.naturalHeight || img.height) - side) * 0.5;
+      const k = state.contrast;
+
+      if (state.samplingMode === "logo") {
+        // Crisp 4x4 supersampled modal-color sampling:
+        // Never averages black background + neon foreground into muddy brown!
+        const sub = 4;
+        const hi = size * sub;
+        const c = document.createElement("canvas");
+        c.width = hi;
+        c.height = hi;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "medium";
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, hi, hi);
+        const data = ctx.getImageData(0, 0, hi, hi).data;
+
+        for (let gy = 0; gy < size; gy++) {
+          for (let gx = 0; gx < size; gx++) {
+            // Coarse 5-bit color histogram over the 4x4 sub-pixels in this cell
+            const bins = new Map();
+            let bestKey = -1;
+            let bestCount = -1;
+            let bestSumR = 0, bestSumG = 0, bestSumB = 0;
+
+            for (let dy = 0; dy < sub; dy++) {
+              for (let dx = 0; dx < sub; dx++) {
+                const px = gx * sub + dx;
+                const py = gy * sub + dy;
+                const p = (py * hi + px) * 4;
+                const r = data[p], g = data[p + 1], b = data[p + 2];
+                // Weight center subpixels 2x so edges align symmetrically
+                const w = (dx === 1 || dx === 2) && (dy === 1 || dy === 2) ? 2 : 1;
+                const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+                let rec = bins.get(key);
+                if (!rec) {
+                  rec = { count: 0, sr: 0, sg: 0, sb: 0 };
+                  bins.set(key, rec);
+                }
+                rec.count += w;
+                rec.sr += r * w;
+                rec.sg += g * w;
+                rec.sb += b * w;
+                if (rec.count > bestCount) {
+                  bestCount = rec.count;
+                  bestKey = key;
+                  bestSumR = rec.sr;
+                  bestSumG = rec.sg;
+                  bestSumB = rec.sb;
+                }
+              }
+            }
+            const mr = bestSumR / bestCount;
+            const mg = bestSumG / bestCount;
+            const mb = bestSumB / bestCount;
+            out[gy * size + gx] = [
+              Math.max(0, Math.min(255, (mr - 128) * k + 128)),
+              Math.max(0, Math.min(255, (mg - 128) * k + 128)),
+              Math.max(0, Math.min(255, (mb - 128) * k + 128)),
+            ];
+          }
+        }
+        return out;
+      }
+
+      // Photo Smooth mode
       const c = document.createElement("canvas");
       c.width = size;
       c.height = size;
       const ctx = c.getContext("2d", { willReadFrequently: true });
-      // Center-square crop
-      const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
-      const sx = ((img.naturalWidth || img.width) - side) * 0.5;
-      const sy = ((img.naturalHeight || img.height) - side) * 0.5;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
       const data = ctx.getImageData(0, 0, size, size).data;
-      const k = state.contrast;
       for (let i = 0; i < size * size; i++) {
         const r = Math.max(0, Math.min(255, (data[i * 4] - 128) * k + 128));
         const g = Math.max(0, Math.min(255, (data[i * 4 + 1] - 128) * k + 128));
@@ -334,6 +401,41 @@
       }
     }
 
+    // Optional horizontal symmetry (balances V, U, hearts & emblems cleanly)
+    if (state.symmetry) {
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < Math.floor(N / 2); x++) {
+          finalIds[y * N + (N - 1 - x)] = finalIds[y * N + x];
+        }
+      }
+    }
+
+    // Clean isolated 1-duck speckles so diagonal shapes like V & U stay crisp
+    if (state.despeckle) {
+      const copy = finalIds.slice();
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const cur = copy[y * N + x];
+          const nbrs = [];
+          if (x > 0) nbrs.push(copy[y * N + x - 1]);
+          if (x < N - 1) nbrs.push(copy[y * N + x + 1]);
+          if (y > 0) nbrs.push(copy[(y - 1) * N + x]);
+          if (y < N - 1) nbrs.push(copy[(y + 1) * N + x]);
+          const same = nbrs.filter((n) => n === cur).length;
+          if (same === 0 && nbrs.length >= 3) {
+            const freq = new Map();
+            let topId = cur, topC = 0;
+            nbrs.forEach((n) => {
+              const c = (freq.get(n) || 0) + 1;
+              freq.set(n, c);
+              if (c > topC) { topC = c; topId = n; }
+            });
+            if (topC >= 2) finalIds[y * N + x] = topId;
+          }
+        }
+      }
+    }
+
     state.grid = finalIds;
     recomputePrintPlan();
   }
@@ -345,7 +447,7 @@
       counts.set(id, (counts.get(id) || 0) + 1);
     }
 
-    const pack = DuckGeom.computePlatePacking(state.pitchMm);
+    const pack = DuckGeom.computePlatePacking(state.pitchMm, state.printer);
     // Approximate PLA mass per 10mm pitch duck (~0.56g at 10% gyroid infill, scales with pitch^3)
     const gramsPerDuck = 0.56 * Math.pow(state.pitchMm / 10.0, 3);
 
@@ -481,7 +583,8 @@
     const totalDucks = N * N;
     const totalPrintDucks = state.usedSpools.reduce((a, u) => a + u.printCount, 0);
     const duckPlates = state.usedSpools.reduce((a, u) => a + u.plates, 0);
-    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm);
+    const printer = DuckGeom.getPrinterProfile(state.printer);
+    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
     const basePlates = tiling.tiles.length;
     const dims = DuckGeom.getDuckDimensionsMm(state.pitchMm);
 
@@ -490,12 +593,15 @@
 
     setText("stat-total-ducks", totalDucks + " ducks (" + totalPrintDucks + " w/ spares)");
     setText("stat-colors-used", state.usedSpools.length + " spools");
-    setText("stat-total-beds", duckPlates + basePlates + " A1 mini plates (" + duckPlates + " color + " + basePlates + " sheet)");
+    setText("stat-total-beds", duckPlates + basePlates + " " + printer.name.replace("Bambu Lab ", "") + " plates (" + duckPlates + " color + " + basePlates + " sheet)");
     setText("stat-filament-est", "~" + (duckGrams + baseGrams) + "g PLA");
+
+    setText("eyebrow-printer-label", printer.name + " (" + printer.bedW + " × " + printer.bedH + " mm) · 100% Client-Side Manifold STL");
+    setText("plan-printer-heading", "Bambu Studio Print Plan (" + printer.name.replace("Bambu Lab ", "") + " · " + printer.bedW + " × " + printer.bedH + " mm)");
 
     const fitText =
       Math.round(tiling.totalW) + " × " + Math.round(tiling.totalH) + " mm · " +
-      (basePlates === 1 ? "1 A1 mini sheet" : basePlates + " A1 mini tiles");
+      (basePlates === 1 ? "1 single sheet" : basePlates + " printer tiles");
     setText("plate-fit-badge", fitText);
     setText("baseplate-tile-meta", Math.round(tiling.totalW) + "×" + Math.round(tiling.totalH) + "×" + state.sheetThickMm.toFixed(1) + " mm");
     setText("single-duck-meta", dims.w.toFixed(1) + "×" + dims.l.toFixed(1) + "×" + dims.h.toFixed(1) + " mm");
@@ -914,7 +1020,7 @@
   function downloadColorPlateSTL(u, plateIdx, batchCount) {
     showToast("Packing " + batchCount + " " + u.spool.name + " ducks…");
     setTimeout(() => {
-      const { verts } = DuckGeom.buildDuckPlateVerts(batchCount, state.pitchMm);
+      const { verts } = DuckGeom.buildDuckPlateVerts(batchCount, state.pitchMm, state.printer);
       const fname = "plate-c" + u.code + "-" + slugify(u.spool.name) + "-p" + plateIdx + "-" + batchCount + "ducks.stl";
       const stl = DuckGeom.vertsToBinarySTL(verts, fname);
       triggerBlobDownload(new Blob([stl], { type: "application/octet-stream" }), fname);
@@ -924,7 +1030,7 @@
 
   function downloadBaseplateSTLs() {
     const N = state.gridSize;
-    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm);
+    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
     const opts = {
       pitchMm: state.pitchMm,
       sheetThickMm: state.sheetThickMm,
@@ -952,18 +1058,20 @@
 
   function buildBambuReadmeTxt() {
     const N = state.gridSize;
+    const printer = DuckGeom.getPrinterProfile(state.printer);
     const dims = DuckGeom.getDuckDimensionsMm(state.pitchMm);
-    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm);
+    const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
     const lines = [
-      "DUCK FRAME STUDIO — BAMBU LAB A1 MINI PRINT GUIDE",
+      "DUCK FRAME STUDIO — " + printer.name.toUpperCase() + " PRINT GUIDE",
       "=================================================",
       "",
+      "Target Printer:     " + printer.name + " (" + printer.bedW + " x " + printer.bedH + " mm)",
       "Mosaic Grid:        " + N + " x " + N + " (" + (N * N) + " ducks total)",
       "Duck Pitch:         " + state.pitchMm.toFixed(1) + " mm",
       "Single Duck Size:   " + dims.w.toFixed(1) + " x " + dims.l.toFixed(1) + " x " + dims.h.toFixed(1) + " mm (Round base: " + dims.baseDia.toFixed(1) + " mm)",
       "Base Sheet:         " + Math.round(tiling.totalW) + " x " + Math.round(tiling.totalH) + " x " + state.sheetThickMm.toFixed(1) + " mm (" + state.socketMode + ", +" + state.clearanceMm.toFixed(2) + " mm clearance)",
       "",
-      "RECOMMENDED BAMBU STUDIO SETTINGS (A1 MINI, 0.4 mm NOZZLE, PLA):",
+      "RECOMMENDED BAMBU STUDIO SETTINGS (0.4 mm NOZZLE, PLA):",
       "  - Layer height:   0.16 mm Optimal (or 0.20 mm Standard for faster batch)",
       "  - Wall loops:     2",
       "  - Sparse infill:  10% Gyroid",
@@ -977,7 +1085,7 @@
       lines.push(
         "  [" + u.code + "] " + u.spool.name + " (" + u.spool.hex.toUpperCase() + ") — " +
         u.rawCount + " needed" + (u.spares ? " (+" + u.spares + " spares = " + u.printCount + " packed)" : "") +
-        " -> " + u.plates + " A1 mini plate(s), ~" + u.grams + "g PLA"
+        " -> " + u.plates + " plate(s), ~" + u.grams + "g PLA"
       );
     });
     lines.push("", "GLUE TIP:", "  Apply a tiny drop of CA superglue inside each round pocket on the black sheet and drop each duck in with its beak pointing UP, following the Assembly Guide PDF/PNG.");
@@ -997,8 +1105,8 @@
         data: DuckGeom.vertsToBinarySTL(singleVerts, "Single Mini Duck"),
       });
 
-      // 01 Baseplate Sheet (single or A1 mini tiles)
-      const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm);
+      // 01 Baseplate Sheet (single or printer tiles)
+      const tiling = DuckGeom.computeBaseplateTiling(N, N, state.pitchMm, state.printer);
       const bpOpts = {
         pitchMm: state.pitchMm,
         sheetThickMm: state.sheetThickMm,
@@ -1014,12 +1122,12 @@
         entries.push({ name, data: DuckGeom.vertsToBinarySTL(bv, name) });
       });
 
-      // 02 Per-color A1 mini packed duck plates
+      // 02 Per-color packed duck plates
       state.usedSpools.forEach((u) => {
         for (let p = 0; p < u.plates; p++) {
           const remaining = u.printCount - p * u.maxPerPlate;
           const batchCount = Math.min(u.maxPerPlate, remaining);
-          const { verts } = DuckGeom.buildDuckPlateVerts(batchCount, state.pitchMm);
+          const { verts } = DuckGeom.buildDuckPlateVerts(batchCount, state.pitchMm, state.printer);
           const name = "02-plate-c" + u.code + "-" + slugify(u.spool.name) + "-p" + (p + 1) + "-" + batchCount + "ducks.stl";
           entries.push({ name, data: DuckGeom.vertsToBinarySTL(verts, name) });
         }
@@ -1027,12 +1135,12 @@
 
       // 03 Slicing README
       entries.push({
-        name: "README-bambu-a1-mini.txt",
+        name: "README-bambu-" + state.printer + ".txt",
         data: buildBambuReadmeTxt(),
       });
 
       const zip = DuckGeom.buildZipBlob(entries);
-      triggerBlobDownload(zip, "duck-frame-bambu-a1-mini-" + N + "x" + N + ".zip");
+      triggerBlobDownload(zip, "duck-frame-bambu-" + state.printer + "-" + N + "x" + N + ".zip");
       showToast("Downloaded full Bambu Studio pack (" + entries.length + " files)");
     }, 30);
   }
@@ -1272,6 +1380,26 @@
   bindRange("pitch-slider", "pitch-val", (v) => v.toFixed(1) + " mm", (v) => { state.pitchMm = v; recomputePrintPlan(); });
   bindRange("clearance-slider", "clearance-val", (v) => "+" + v.toFixed(2) + " mm", (v) => { state.clearanceMm = v; recomputePrintPlan(); });
   bindRange("sheet-thick-slider", "sheet-thick-val", (v) => v.toFixed(1) + " mm", (v) => { state.sheetThickMm = v; recomputePrintPlan(); });
+
+  document.getElementById("printer-select")?.addEventListener("change", (e) => {
+    state.printer = e.target.value;
+    recomputePrintPlan();
+  });
+
+  document.getElementById("sampling-mode-select")?.addEventListener("change", (e) => {
+    state.samplingMode = e.target.value;
+    quantizeGrid();
+  });
+
+  document.getElementById("opt-despeckle")?.addEventListener("change", (e) => {
+    state.despeckle = e.target.checked;
+    quantizeGrid();
+  });
+
+  document.getElementById("opt-symmetry")?.addEventListener("change", (e) => {
+    state.symmetry = e.target.checked;
+    quantizeGrid();
+  });
 
   document.getElementById("socket-mode-select")?.addEventListener("change", (e) => {
     state.socketMode = e.target.value;

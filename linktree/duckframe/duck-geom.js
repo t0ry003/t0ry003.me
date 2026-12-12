@@ -165,11 +165,48 @@
 
   const unitDuckCache = Object.create(null);
 
+  function decodeBase64Bytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function decodeBundledDuckMesh() {
+    const data = window.DUCK_MESH_DATA;
+    if (!data) return null;
+    const vBytes = decodeBase64Bytes(data.vertsB64);
+    const iBytes = decodeBase64Bytes(data.indicesB64);
+    const qVerts = new Int16Array(vBytes.buffer);
+    const indices = new Uint16Array(iBytes.buffer);
+
+    const indexedPositions = new Float32Array(qVerts.length);
+    for (let i = 0; i < qVerts.length; i++) {
+      indexedPositions[i] = qVerts[i] * data.scale;
+    }
+
+    const triVerts = new Float32Array(indices.length * 3);
+    let out = 0;
+    for (let i = 0; i < indices.length; i++) {
+      const vi = indices[i] * 3;
+      triVerts[out++] = indexedPositions[vi];
+      triVerts[out++] = indexedPositions[vi + 1];
+      triVerts[out++] = indexedPositions[vi + 2];
+    }
+
+    return {
+      verts: triVerts,
+      indexedPositions,
+      indices,
+      bounds: data.bounds,
+    };
+  }
+
   function getUnitDuck(quality) {
-    // Clean analytical lofted CAD duck:
-    // "preview" (16x16): 512 tris -> 60fps 3D instancing
-    // "plate"   (16x16): 512 tris -> ~25 KB per duck (~3.8 MB for 154 ducks!)
-    // "single"  (24x22): 1,056 tris -> silky-smooth solo duck (~52 KB)
+    if (window.DUCK_MESH_DATA) {
+      if (!unitDuckCache.stl) unitDuckCache.stl = decodeBundledDuckMesh();
+      return unitDuckCache.stl;
+    }
     const key = quality === "single" ? "single" : quality === "plate" ? "plate" : "preview";
     if (!unitDuckCache[key]) {
       unitDuckCache[key] = key === "single" ? extractAnalyticalDuck(24, 22) : extractAnalyticalDuck(16, 16);
@@ -184,6 +221,7 @@
       l: unit.bounds.l * pitchMm,
       h: unit.bounds.h * pitchMm,
       baseDia: unit.bounds.baseDia * pitchMm,
+      pegH: (unit.bounds.pegH || 0.11) * pitchMm,
     };
   }
 
@@ -197,6 +235,18 @@
       out[i] = src[i] * pitchMm;
     }
     return out;
+  }
+
+  /* Build scaled indexed duck { positions, indices } for smooth WebGL vertex normals */
+  function buildScaledDuckIndexed(pitchMm) {
+    const unit = getUnitDuck("preview");
+    if (!unit.indexedPositions || !unit.indices) return null;
+    const src = unit.indexedPositions;
+    const positions = new Float32Array(src.length);
+    for (let i = 0; i < src.length; i++) {
+      positions[i] = src[i] * pitchMm;
+    }
+    return { positions, indices: unit.indices };
   }
 
   /* ------------------------------------------------------------------------
@@ -681,6 +731,7 @@
     getUnitDuck,
     getDuckDimensionsMm,
     buildScaledDuckVerts,
+    buildScaledDuckIndexed,
     computePlatePacking,
     buildDuckPlateVerts,
     computeBaseplateTiling,

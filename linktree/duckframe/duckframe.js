@@ -42,7 +42,7 @@
     pitchMm: 10.0,
     clearanceMm: 0.35,
     sheetThickMm: 1.8,
-    socketMode: "recessed",
+    socketMode: "through",
     includeSpares: true,
     showShadowbox: true,
     viewMode: "3d", // "3d" | "guide"
@@ -892,15 +892,22 @@
     // Build / reuse duck BufferGeometry scaled to pitchMm
     if (!cachedThreeDuckGeom || cachedThreePitch !== pitch) {
       if (cachedThreeDuckGeom) cachedThreeDuckGeom.dispose();
-      const verts = DuckGeom.buildScaledDuckVerts(pitch, "preview");
       const geom = new THREE.BufferGeometry();
-      geom.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+      const indexed = DuckGeom.buildScaledDuckIndexed ? DuckGeom.buildScaledDuckIndexed(pitch) : null;
+      if (indexed) {
+        geom.setAttribute("position", new THREE.BufferAttribute(indexed.positions, 3));
+        geom.setIndex(new THREE.BufferAttribute(indexed.indices, 1));
+      } else {
+        const verts = DuckGeom.buildScaledDuckVerts(pitch, "preview");
+        geom.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+      }
       geom.computeVertexNormals();
       cachedThreeDuckGeom = geom;
       cachedThreePitch = pitch;
     }
 
-    // Thin black socket baseplate sheet behind the ducks
+    // Thin black socket baseplate sheet behind the ducks (top surface meets duck belly at z = pegH)
+    const duckDims = DuckGeom.getDuckDimensionsMm(pitch);
     const sheetMat = new THREE.MeshStandardMaterial({
       color: 0x111216,
       roughness: 0.78,
@@ -910,7 +917,7 @@
       new THREE.BoxGeometry(sheetW, sheetW, state.sheetThickMm),
       sheetMat
     );
-    sheetMesh.position.z = -state.sheetThickMm * 0.5 + 0.4;
+    sheetMesh.position.z = -state.sheetThickMm * 0.5 + (duckDims.pegH || 1.1);
     mosaicGroup.add(sheetMesh);
 
     // Optional IKEA-style Shadowbox Frame + White Mat Board (matches reference photo!)

@@ -262,13 +262,14 @@
         return out;
       }
 
-      // Photo Smooth mode
+      // Photo Smooth (or Crisp Point-Sampled Logo for low-color mode)
       const c = document.createElement("canvas");
       c.width = size;
       c.height = size;
       const ctx = c.getContext("2d", { willReadFrequently: true });
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      const crispLogo = state.samplingMode === "logo";
+      ctx.imageSmoothingEnabled = !crispLogo;
+      if (!crispLogo) ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
       const data = ctx.getImageData(0, 0, size, size).data;
       for (let i = 0; i < size * size; i++) {
@@ -577,22 +578,28 @@
       }
     }
 
-    // Clean isolated 1-duck speckles so diagonal shapes like V & U stay crisp
+    // Clean truly isolated 1-duck speckles while preserving 8-connected diagonal outlines
     if (state.despeckle) {
       const copy = finalIds.slice();
       for (let y = 0; y < N; y++) {
         for (let x = 0; x < N; x++) {
           const cur = copy[y * N + x];
-          const nbrs = [];
-          if (x > 0) nbrs.push(copy[y * N + x - 1]);
-          if (x < N - 1) nbrs.push(copy[y * N + x + 1]);
-          if (y > 0) nbrs.push(copy[(y - 1) * N + x]);
-          if (y < N - 1) nbrs.push(copy[(y + 1) * N + x]);
-          const same = nbrs.filter((n) => n === cur).length;
-          if (same === 0 && nbrs.length >= 3) {
+          let same8 = 0;
+          const ortho = [];
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = x + dx, ny = y + dy;
+              if (nx < 0 || nx >= N || ny < 0 || ny >= N) continue;
+              const nid = copy[ny * N + nx];
+              if (nid === cur) same8++;
+              if (dx === 0 || dy === 0) ortho.push(nid);
+            }
+          }
+          if (same8 === 0 && ortho.length >= 3) {
             const freq = new Map();
             let topId = cur, topC = 0;
-            nbrs.forEach((n) => {
+            ortho.forEach((n) => {
               const c = (freq.get(n) || 0) + 1;
               freq.set(n, c);
               if (c > topC) { topC = c; topId = n; }

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duck Frame Studio — 3D Printed Mosaic Generator for Bambu A1 mini</title>
+    <meta
+      name="description"
+      content="Turn any photo into a 3D-printed mini duck mosaic frame for Bambu Lab A1 mini — smart low-filament color reduction, interactive 3D shadowbox preview, watertight duck &amp; socket sheet STLs, and printable placement guide."
+    />
+    <meta name="author" content="Rareș-Cristian Olteanu" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#09090b" />
+    <link
+      rel="canonical"
+      href="https://t0ry003.github.io/t0ry003.me/linktree/duckframe/"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rareș Cristian" />
+    <meta property="og:title" content="Duck Frame Studio — Bambu A1 mini Mosaic Generator" />
+    <meta
+      property="og:description"
+      content="Upload any photo, simplify to a compact PLA filament palette, preview in 3D, and export ready-to-slice Bambu Studio duck plate STLs, thin socket baseplate STLs, and a color-coded assembly guide."
+    />
+    <meta
+      property="og:url"
+      content="https://t0ry003.github.io/t0ry003.me/linktree/duckframe/"
+    />
+    <meta
+      property="og:image"
+      content="https://t0ry003.github.io/t0ry003.me/assets/images/og/og-duckframe.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Duck Frame Studio — 3D printed mini duck mosaic generator" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@RaresOlteanu03" />
+    <meta name="twitter:creator" content="@RaresOlteanu03" />
+    <meta name="twitter:title" content="Duck Frame Studio — Bambu A1 mini Mosaic Generator" />
+    <meta
+      name="twitter:description"
+      content="Turn any photo into a 3D-printed mini duck mosaic for Bambu Lab A1 mini — low-filament color palette, 3D preview, Bambu Studio STLs &amp; assembly guide."
+    />
+    <meta
+      name="twitter:image"
+      content="https://t0ry003.github.io/t0ry003.me/assets/images/og/og-duckframe.png"
+    />
+    <meta name="twitter:image:alt" content="Duck Frame Studio — 3D printed mini duck mosaic generator" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Shared Theme Bootstrap -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var preferred =
+          saved ||
+          (window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark");
+        document.documentElement.setAttribute("data-theme", preferred);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../assets/css/motion.css?v=1" />
+    <link rel="stylesheet" href="./duckframe.css?v=1" />
+  </head>
+
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="df-header">
+      <div class="df-container header-inner">
+        <div class="header-left">
+          <a href="../index.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            <span>Links</span>
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <a href="../../index.html" class="crumb-link">Portfolio</a>
+        </div>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="export-guide-header"
+            title="Download Printable Assembly Guide PDF"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M3 9h18M9 21V9" />
+            </svg>
+            <span class="btn-label-sm">Guide PDF</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn icon-btn--accent"
+            id="export-zip-header"
+            title="Download Complete Bambu Studio STL Pack (.zip)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span class="btn-label-sm">Bambu STL Pack</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn icon-btn--square"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="df-main">
+      <div class="df-container">
+        <!-- Intro -->
+        <div class="df-intro">
+          <div class="eyebrow-pill">
+            <img src="./favicon.svg?v=1" alt="" width="16" height="16" class="eyebrow-icon" />
+            <span>Bambu Lab A1 mini (180 × 180 mm) · 100% Client-Side Manifold STL</span>
+          </div>
+          <h1 class="df-title">Duck Frame Studio</h1>
+          <p class="df-lead">
+            Turn any image into a 3D-printed mini duck shadowbox mosaic. Automatically
+            simplifies into fewer PLA spools, previews in interactive 3D, packs single-color
+            duck beds for your A1 mini, generates the thin round-hole glue sheet, and exports
+            a color-coded placement guide.
+          </p>
+        </div>
+
+        <!-- 2-Column Studio -->
+        <div class="studio-grid">
+          <!-- Left Controls Column -->
+          <div class="controls-col">
+            <!-- 01 Source Picture -->
+            <section class="control-card">
+              <div class="card-head">
+                <span class="step-label">01 / Source Picture</span>
+                <span class="mini-badge" id="src-dims-badge">Sample · 16×16</span>
+              </div>
+
+              <label class="dropzone" id="dropzone" for="image-file-input">
+                <input type="file" id="image-file-input" accept="image/*" hidden />
+                <div class="dropzone-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" x2="12" y1="3" y2="15" />
+                  </svg>
+                </div>
+                <div class="dropzone-copy">
+                  <strong>Upload a photo or pixel art</strong>
+                  <small>Drop PNG / JPG / WebP here or click to browse</small>
+                </div>
+              </label>
+
+              <div class="preset-row" aria-label="Quick sample patterns">
+                <button type="button" class="preset-chip is-active" data-sample="plumber">Retro Hero</button>
+                <button type="button" class="preset-chip" data-sample="heart">Heart</button>
+                <button type="button" class="preset-chip" data-sample="sunset">Sunset</button>
+                <button type="button" class="preset-chip" data-sample="duck">Duckling</button>
+              </div>
+
+              <div class="sliders-2 mt-12">
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="contrast-slider">Contrast</label>
+                    <span class="mono-val" id="contrast-val">1.15×</span>
+                  </div>
+                  <input type="range" id="contrast-slider" min="0.7" max="1.8" step="0.05" value="1.15" />
+                </div>
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="dither-slider">Dithering</label>
+                    <span class="mono-val" id="dither-val">0%</span>
+                  </div>
+                  <input type="range" id="dither-slider" min="0" max="60" step="10" value="0" />
+                </div>
+              </div>
+            </section>
+
+            <!-- 02 Filament Palette (Fewer Colors = Fewer Spools!) -->
+            <section class="control-card">
+              <div class="card-head">
+                <span class="step-label">02 / Filament Colors</span>
+                <button type="button" class="mini-action" id="reset-palette-btn" title="Enable all starter PLA spools">Reset Spools</button>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="max-colors-slider">Max Colors Used (Saves Spools)</label>
+                  <span class="mono-val" id="max-colors-val">6 colors</span>
+                </div>
+                <input type="range" id="max-colors-slider" min="2" max="10" step="1" value="6" />
+              </div>
+
+              <p class="field-hint mt-10">
+                Toggle the PLA spools you own (or click a color while in <strong>Paint Mode</strong> to touch up individual ducks).
+              </p>
+
+              <div class="spool-grid" id="spool-grid"></div>
+
+              <form id="custom-spool-form" class="custom-spool-row mt-12">
+                <input type="color" id="custom-spool-color" value="#a855f7" aria-label="Custom filament hex color" />
+                <input type="text" id="custom-spool-name" placeholder="Add spool (e.g. Matte Lilac)…" maxlength="22" />
+                <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+              </form>
+            </section>
+
+            <!-- 03 Bambu A1 mini Dimensions & Base Sheet -->
+            <section class="control-card">
+              <div class="card-head">
+                <span class="step-label">03 / A1 mini Sizing &amp; Sheet</span>
+                <span class="mini-badge" id="plate-fit-badge">166 × 166 mm · 1 Plate</span>
+              </div>
+
+              <div class="field">
+                <label>Grid Resolution (Ducks)</label>
+                <div class="seg-grid" role="radiogroup" aria-label="Mosaic grid size">
+                  <button type="button" class="seg-btn" data-grid="12" role="radio" aria-checked="false">
+                    <strong>12×12</strong><small>144 ducks</small>
+                  </button>
+                  <button type="button" class="seg-btn is-active" data-grid="16" role="radio" aria-checked="true">
+                    <strong>16×16</strong><small>256 ducks</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-grid="20" role="radio" aria-checked="false">
+                    <strong>20×20</strong><small>400 ducks</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-grid="24" role="radio" aria-checked="false">
+                    <strong>24×24</strong><small>576 ducks</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sliders-2 mt-14">
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="pitch-slider">Duck Pitch (Size)</label>
+                    <span class="mono-val" id="pitch-val">10.0 mm</span>
+                  </div>
+                  <input type="range" id="pitch-slider" min="8.5" max="14.0" step="0.5" value="10.0" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="clearance-slider">Hole Clearance</label>
+                    <span class="mono-val" id="clearance-val">+0.35 mm</span>
+                  </div>
+                  <input type="range" id="clearance-slider" min="0.20" max="0.60" step="0.05" value="0.35" />
+                </div>
+              </div>
+
+              <div class="sliders-2 mt-12">
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="sheet-thick-slider">Base Sheet Thickness</label>
+                    <span class="mono-val" id="sheet-thick-val">1.8 mm</span>
+                  </div>
+                  <input type="range" id="sheet-thick-slider" min="1.2" max="2.8" step="0.2" value="1.8" />
+                </div>
+
+                <div class="field">
+                  <label for="socket-mode-select">Base Hole Style</label>
+                  <select id="socket-mode-select">
+                    <option value="recessed" selected>Recessed Glue Pockets (0.8mm floor)</option>
+                    <option value="through">Through-Hole Stencil Sheet</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="toggles-row mt-12">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-spares" checked />
+                  <span>+5% Spare Ducks per Color</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="opt-shadowbox" checked />
+                  <span>Show Shadowbox Frame</span>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Interactive Preview + Bambu Print Plan Column -->
+          <div class="preview-col">
+            <!-- Interactive Preview Card -->
+            <section class="stage-card">
+              <div class="stage-topbar">
+                <div class="view-tabs" role="tablist" aria-label="Preview view mode">
+                  <button type="button" class="view-tab is-active" data-view="3d" role="tab" aria-selected="true">
+                    3D Preview
+                  </button>
+                  <button type="button" class="view-tab" data-view="guide" role="tab" aria-selected="false">
+                    2D Placement Guide &amp; Paint
+                  </button>
+                </div>
+
+                <div class="cam-pills" id="cam-pills">
+                  <button type="button" class="cam-btn is-active" data-cam="angle">3D Angle</button>
+                  <button type="button" class="cam-btn" data-cam="front">Front</button>
+                  <button type="button" class="cam-btn" data-cam="closeup">Close-Up</button>
+                </div>
+
+                <div class="paint-bar" id="paint-bar" hidden>
+                  <span class="paint-hint">Click any cell to paint with:</span>
+                  <span class="paint-active-swatch" id="paint-active-swatch"></span>
+                  <span class="paint-active-name" id="paint-active-name">—</span>
+                </div>
+              </div>
+
+              <div class="stage-viewport">
+                <div id="three-mount" class="three-mount" aria-label="Interactive 3D duck mosaic preview"></div>
+                <div id="guide-mount" class="guide-mount" hidden>
+                  <canvas id="guide-canvas" width="900" height="900"></canvas>
+                </div>
+                <div class="stage-overlay-hint" id="stage-hint">
+                  Drag to orbit · Scroll to zoom
+                </div>
+              </div>
+
+              <div class="telemetry-strip">
+                <span id="stat-total-ducks">256 ducks</span>
+                <span class="dot-sep">·</span>
+                <span id="stat-colors-used">6 spools</span>
+                <span class="dot-sep">·</span>
+                <span id="stat-total-beds">7 A1 mini plates</span>
+                <span class="dot-sep">·</span>
+                <span id="stat-filament-est">~165g PLA</span>
+              </div>
+            </section>
+
+            <!-- Bambu Studio A1 mini Print Plan & Direct STL Downloads -->
+            <section class="plan-card">
+              <div class="plan-head">
+                <div>
+                  <span class="step-label">Bambu Studio Print Plan (A1 mini · 180 × 180 mm)</span>
+                  <p class="plan-sub">
+                    Every color is auto-packed onto single-color beds — drag STLs straight into Bambu Studio, no AMS required.
+                  </p>
+                </div>
+                <div class="plan-quick-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="download-zip-btn">
+                    Download Full ZIP Pack
+                  </button>
+                </div>
+              </div>
+
+              <div class="bed-table-wrap">
+                <table class="bed-table">
+                  <thead>
+                    <tr>
+                      <th>Code &amp; Color</th>
+                      <th>Ducks</th>
+                      <th>A1 mini Plates</th>
+                      <th>Est. PLA</th>
+                      <th class="ta-right">Bambu STL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bed-table-body"></tbody>
+                </table>
+              </div>
+
+              <!-- Baseplate + Single Duck + Guide Export Row -->
+              <div class="exports-grid">
+                <button type="button" class="export-tile" id="download-baseplate-btn">
+                  <div class="export-tile-top">
+                    <strong>Thin Socket Baseplate STL</strong>
+                    <span class="export-pill" id="baseplate-tile-meta">166×166×1.8 mm · 1 sheet</span>
+                  </div>
+                  <small>Flat sheet with round glue sockets matching duck base + clearance</small>
+                </button>
+
+                <button type="button" class="export-tile" id="download-single-duck-btn">
+                  <div class="export-tile-top">
+                    <strong>Single Mini Duck STL</strong>
+                    <span class="export-pill" id="single-duck-meta">9.4 × 10.6 × 12.2 mm</span>
+                  </div>
+                  <small>Support-free manifold duck with flat chamfered round base</small>
+                </button>
+
+                <button type="button" class="export-tile" id="download-guide-pdf-btn">
+                  <div class="export-tile-top">
+                    <strong>Assembly Guide PDF (A4)</strong>
+                    <span class="export-pill">Color-by-Number</span>
+                  </div>
+                  <small>Row/column map with color codes &amp; exact counts for gluing</small>
+                </button>
+
+                <button type="button" class="export-tile" id="download-guide-png-btn">
+                  <div class="export-tile-top">
+                    <strong>Assembly Guide PNG</strong>
+                    <span class="export-pill">High-Res Image</span>
+                  </div>
+                  <small>Clean reference sheet for phone or tablet while gluing</small>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="df-footer">
+      <div class="df-container footer-inner">
+        <span>© 2026 Rareș-Cristian Olteanu · Pure Client-Side Manifold STL &amp; Three.js</span>
+        <div class="footer-links">
+          <a href="../index.html">Links</a>
+          <span aria-hidden="true">·</span>
+          <a href="../../index.html">t0ry003.me</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="../../assets/js/motion.js?v=1"></script>
+    <script src="./duck-geom.js?v=1"></script>
+    <script src="./duckframe.js?v=1"></script>
+  </body>
+</html>

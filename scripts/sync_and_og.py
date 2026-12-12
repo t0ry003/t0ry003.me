@@ -614,6 +614,84 @@ def build_nightsky_og_html(profile: dict) -> str:
     return base_og_shell(body, extra_css)
 
 
+def build_duckframe_og_html() -> str:
+    grid = [
+        "SSSSSSSSSSSSSSSS",
+        "SSSSSRRRRRPPSSSS",
+        "SSSSRRRRRRPPSSSS",
+        "SSSBBRPPPPBRSSSS",
+        "SSBBPPBPPPPBSSSS",
+        "SSBBPPBBPPPBBBSS",
+        "SSBBBPPPPBBBBSSS",
+        "SSSSSPPPPPPPSSSS",
+        "SSSRRRBMRRRSSSSS",
+        "SSRRRRBMRRRRSSSS",
+        "SRRRRRMYYMRRRSSS",
+        "SPPRRMMMMMMBBSSS",
+        "SPPPBMMMMMMBBBSS",
+        "SSPPBMMMMMMBBSSS",
+        "SSSBBMMMMMMBBSSS",
+        "SSBBBBSSSSBBBSSS",
+    ]
+    cmap = {
+        "S": "#74b6de",
+        "M": "#144296",
+        "R": "#b82020",
+        "B": "#634224",
+        "P": "#e8cfc0",
+        "Y": "#e5b824",
+    }
+    dots = []
+    for r, row in enumerate(grid):
+        for c, ch in enumerate(row):
+            cx = 26 + c * 23
+            cy = 26 + r * 23
+            col = cmap.get(ch, "#74b6de")
+            dots.append(f'<circle cx="{cx}" cy="{cy}" r="9.4" fill="{col}"/>')
+            dots.append(f'<circle cx="{cx - 2.6}" cy="{cy - 2.8}" r="2.8" fill="#ffffff" fill-opacity="0.22"/>')
+    mosaic_svg = (
+        '<svg viewBox="0 0 398 398" width="380" height="380">'
+        '<rect x="2" y="2" width="394" height="394" rx="18" fill="#0d0f15" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>'
+        + "".join(dots)
+        + "</svg>"
+    )
+    extra_css = """
+      .canvas {
+        background:
+          radial-gradient(640px 380px at 14% 0%, rgba(251, 191, 36, 0.14), transparent 70%),
+          radial-gradient(560px 360px at 88% 12%, rgba(56, 189, 248, 0.14), transparent 70%),
+          #09090b;
+      }
+      .split { display: flex; align-items: center; justify-content: space-between; gap: 44px; flex: 1; }
+      .left { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+      h1 { font-size: 58px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+      .sub { font-size: 19px; color: #a1a1aa; line-height: 1.48; max-width: 560px; }
+      .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+      .bchip { padding: 8px 14px; border-radius: 10px; background: #111114; border: 1px solid rgba(255,255,255,0.1); color: #e4e4e7; font-size: 13.5px; }
+      .frame-wrap { padding: 14px; border-radius: 22px; background: #111114; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 24px 60px rgba(0,0,0,0.6); flex-shrink: 0; }
+    """
+    body = f"""
+      <div class="split">
+        <div class="left">
+          <div class="pill mono">Bambu Lab A1 mini · 180 × 180 mm · Manifold STL</div>
+          <h1>Duck Frame 3D</h1>
+          <p class="sub">Convert any picture into a 3D-printed mini duck mosaic — fewer PLA spools, interactive 3D preview, single-color duck plates &amp; thin glue sheet STLs.</p>
+          <div class="badges">
+            <span class="bchip mono">Support-Free Ducks</span>
+            <span class="bchip mono">Round Socket Sheet</span>
+            <span class="bchip mono">A4 Guide PDF</span>
+          </div>
+          <div class="footer-bar" style="margin-top:auto;">
+            <span class="mono domain">t0ry003.me/linktree/duckframe</span>
+            <span class="mono">Bambu Studio Ready · ZIP Pack</span>
+          </div>
+        </div>
+        <div class="frame-wrap">{mosaic_svg}</div>
+      </div>
+    """
+    return base_og_shell(body, extra_css)
+
+
 def render_html_to_png(chrome: str, html_str: str, out_png: Path) -> None:
     out_png.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tf:
@@ -660,6 +738,7 @@ def main() -> int:
         ("og-spotify.png", build_spotify_og_html(playlists)),
         ("og-mementomori.png", build_mementomori_og_html()),
         ("og-nightsky.png", build_nightsky_og_html(profile)),
+        ("og-duckframe.png", build_duckframe_og_html()),
     ]
 
     for fname, markup in cards:

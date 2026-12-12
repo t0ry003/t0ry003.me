@@ -1642,6 +1642,129 @@
       });
     }
 
+    // 1:1 True-Scale Stencil Underlay Pages (place directly UNDER each 3D-printed through-hole sheet!)
+    const dims = DuckGeom.getDuckDimensionsMm(state.pitchMm);
+    const holeDia = Math.min(state.pitchMm - 1.1, dims.baseDia + state.clearanceMm);
+    const holeR = holeDia * 0.5;
+    const pitch = state.pitchMm;
+
+    tiling.tiles.forEach((tile, idx) => {
+      const sheetW = tile.cols * pitch + tile.mLeft + tile.mRight;
+      const sheetH = tile.rows * pitch + tile.mTop + tile.mBottom;
+      // Only add 1:1 underlay if tile fits on A4 (210x297mm) with margins; otherwise auto-chunk by A4-safe cols/rows
+      const maxA4W = 188;
+      const maxA4H = 248;
+      const subCols = sheetW <= maxA4W ? 1 : Math.ceil(tile.cols / Math.floor(maxA4W / pitch));
+      const subRows = sheetH <= maxA4H ? 1 : Math.ceil(tile.rows / Math.floor(maxA4H / pitch));
+
+      for (let sy = 0; sy < subRows; sy++) {
+        const sr0 = Math.floor((sy * tile.rows) / subRows);
+        const sr1 = Math.floor(((sy + 1) * tile.rows) / subRows);
+        for (let sx = 0; sx < subCols; sx++) {
+          const sc0 = Math.floor((sx * tile.cols) / subCols);
+          const sc1 = Math.floor(((sx + 1) * tile.cols) / subCols);
+
+          const mL = sx === 0 ? tile.mLeft : 0;
+          const mR = sx === subCols - 1 ? tile.mRight : 0;
+          const mB = sy === 0 ? tile.mBottom : 0;
+          const mT = sy === subRows - 1 ? tile.mTop : 0;
+
+          const drawCols = sc1 - sc0;
+          const drawRows = sr1 - sr0;
+          const boxW = drawCols * pitch + mL + mR;
+          const boxH = drawRows * pitch + mT + mB;
+
+          doc.addPage();
+          doc.setFillColor(255, 255, 255);
+          doc.rect(0, 0, 210, 297, "F");
+
+          doc.setTextColor(12, 12, 16);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(12);
+          const tileTitle = tiling.tiles.length === 1
+            ? "1:1 STENCIL UNDERLAY (SLIDE UNDER BLACK SHEET)"
+            : "1:1 STENCIL UNDERLAY — TILE " + (idx + 1) + " (r" + (tile.ty + 1) + "c" + (tile.tx + 1) + " · " + buildTilePositionLabel(tile) + ")";
+          doc.text(tileTitle, M, 14);
+
+          doc.setFont("courier", "bold");
+          doc.setFontSize(8);
+          doc.setTextColor(180, 40, 40);
+          doc.text("PRINT AT 100% / ACTUAL SIZE (DO NOT FIT TO PAGE)  |  PITCH = " + pitch.toFixed(1) + " mm  |  HOLE = " + holeDia.toFixed(2) + " mm", M, 19.5);
+
+          // 50mm Calibration Ruler at top right
+          const calX = W - M - 50;
+          const calY = 12;
+          doc.setDrawColor(20, 20, 26);
+          doc.setLineWidth(0.4);
+          doc.line(calX, calY, calX + 50, calY);
+          doc.line(calX, calY - 1.5, calX, calY + 1.5);
+          doc.line(calX + 50, calY - 1.5, calX + 50, calY + 1.5);
+          doc.setFont("courier", "normal");
+          doc.setFontSize(6.5);
+          doc.setTextColor(60, 64, 72);
+          doc.text("50 mm calibration check", calX + 25, calY + 3.5, { align: "center" });
+
+          // Center 1:1 physical tile footprint on A4 page
+          const ox = (W - boxW) * 0.5;
+          const oy = 28 + Math.max(0, (254 - boxH) * 0.5);
+
+          // Physical tile outline (matches 3D-printed tile outer edge!)
+          doc.setDrawColor(25, 28, 36);
+          doc.setLineWidth(0.35);
+          doc.setFillColor(250, 251, 253);
+          doc.rect(ox, oy, boxW, boxH, "FD");
+
+          // Subtle grid cell lines for visual alignment
+          doc.setDrawColor(228, 232, 238);
+          doc.setLineWidth(0.15);
+          const gx = ox + mL;
+          const gy = oy + mT;
+          for (let c = 0; c <= drawCols; c++) {
+            doc.line(gx + c * pitch, gy, gx + c * pitch, gy + drawRows * pitch);
+          }
+          for (let r = 0; r <= drawRows; r++) {
+            doc.line(gx, gy + r * pitch, gx + drawCols * pitch, gy + r * pitch);
+          }
+
+          // Draw exact 1:1 colored circles + code numbers centered in each through-hole
+          doc.setFont("courier", "bold");
+          doc.setFontSize(Math.max(5.5, holeDia * 1.35));
+          for (let dr = 0; dr < drawRows; dr++) {
+            // Top-down row index in state.grid: bottom-up row is (tile.r0 + sr1 - 1 - dr)
+            const bottomUpR = tile.r0 + sr1 - 1 - dr;
+            const gridY = N - 1 - bottomUpR;
+            for (let dc = 0; dc < drawCols; dc++) {
+              const gridX = tile.c0 + sc0 + dc;
+              const id = state.grid[gridY * N + gridX];
+              const rgb = rgbMap.get(id) || [116, 182, 222];
+              const code = codeMap.get(id) || 1;
+              const cx = gx + (dc + 0.5) * pitch;
+              const cy = gy + (dr + 0.5) * pitch;
+
+              doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+              doc.setDrawColor(120, 126, 138);
+              doc.setLineWidth(0.15);
+              doc.circle(cx, cy, holeR, "FD");
+
+              const luma = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+              doc.setTextColor(luma > 145 ? 15 : 255, luma > 145 ? 15 : 255, luma > 145 ? 20 : 255);
+              doc.text(String(code), cx, cy + holeR * 0.34, { align: "center" });
+            }
+          }
+
+          doc.setFont("courier", "normal");
+          doc.setFontSize(7.5);
+          doc.setTextColor(95, 100, 112);
+          doc.text(
+            "TOP EDGE UP  |  " + boxW.toFixed(1) + " x " + boxH.toFixed(1) + " mm exact footprint  |  " +
+            "Set black sheet directly over this page & look through holes",
+            M,
+            290
+          );
+        }
+      }
+    });
+
     return doc;
   }
 

@@ -287,10 +287,98 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Low-Filament Optimal Subset Quantizer (Saves Spools!)
-     Iteratively prunes the enabled spool whose removal adds the smallest
-     total perceptual Delta-E error until <= maxColors spools remain.
+     4. Smart Minimalist + Low-Filament Quantizer
+     - For 2-4 colors (or exact spool selection): clusters the image FIRST via
+       deterministic Lab K-Means, then maps clusters 1-to-1 to distinct spools
+       so foreground shapes (like the bright bottom of "V" or "I") NEVER
+       disappear into the background color!
+     - For 5+ colors / dithering: perceptual Lab subset pruning + dithering.
      ------------------------------------------------------------------------ */
+  function clusterImageLab(labPixels, k) {
+    const n = labPixels.length;
+    if (k <= 1 || n === 0) return { assign: new Int32Array(n), centroids: [labPixels[0] || [50, 0, 0]], counts: [n] };
+
+    // Deterministic farthest-point seeding starting from darkest pixel
+    let firstIdx = 0;
+    let minL = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (labPixels[i][0] < minL) {
+        minL = labPixels[i][0];
+        firstIdx = i;
+      }
+    }
+    const centroids = [[...labPixels[firstIdx]]];
+    const minDist = new Float64Array(n);
+    for (let i = 0; i < n; i++) minDist[i] = labDistSq(labPixels[i], centroids[0]);
+
+    for (let c = 1; c < k; c++) {
+      let farIdx = 0;
+      let farD = -1;
+      for (let i = 0; i < n; i++) {
+        if (minDist[i] > farD) {
+          farD = minDist[i];
+          farIdx = i;
+        }
+      }
+      centroids.push([...labPixels[farIdx]]);
+      for (let i = 0; i < n; i++) {
+        const d = labDistSq(labPixels[i], centroids[c]);
+        if (d < minDist[i]) minDist[i] = d;
+      }
+    }
+
+    const assign = new Int32Array(n);
+    const sums = Array.from({ length: k }, () => [0, 0, 0]);
+    const counts = new Int32Array(k);
+
+    for (let iter = 0; iter < 14; iter++) {
+      for (let c = 0; c < k; c++) {
+        sums[c][0] = sums[c][1] = sums[c][2] = 0;
+        counts[c] = 0;
+      }
+      let changed = false;
+      for (let i = 0; i < n; i++) {
+        const p = labPixels[i];
+        let best = 0;
+        let bestD = Infinity;
+        for (let c = 0; c < k; c++) {
+          const d = labDistSq(p, centroids[c]);
+          if (d < bestD) {
+            bestD = d;
+            best = c;
+          }
+        }
+        if (assign[i] !== best) {
+          assign[i] = best;
+          changed = true;
+        }
+        sums[best][0] += p[0];
+        sums[best][1] += p[1];
+        sums[best][2] += p[2];
+        counts[best]++;
+      }
+      for (let c = 0; c < k; c++) {
+        if (counts[c] > 0) {
+          centroids[c][0] = sums[c][0] / counts[c];
+          centroids[c][1] = sums[c][1] / counts[c];
+          centroids[c][2] = sums[c][2] / counts[c];
+        }
+      }
+      if (!changed && iter > 2) break;
+    }
+
+    return { assign, centroids, counts };
+  }
+
+  function weightedClusterSpoolDist(cLab, sLab) {
+    // Weight luminance slightly higher so dark backgrounds and bright foregrounds
+    // stay separated regardless of hue!
+    const dl = cLab[0] - sLab[0];
+    const da = cLab[1] - sLab[1];
+    const db = cLab[2] - sLab[2];
+    return dl * dl * 2.2 + da * da + db * db;
+  }
+
   function quantizeGrid() {
     const N = state.gridSize;
     const rgbPixels = sampleSourceToRgbGrid(N);
@@ -310,93 +398,155 @@
     }
 
     const targetK = Math.max(1, Math.min(state.maxColors, active.length));
-
-    // Helper: assign each pixel to nearest spool in `cand` and return total error + counts
-    function assignSubset(cand) {
-      const assign = new Int32Array(labPixels.length);
-      let err = 0;
-      for (let i = 0; i < labPixels.length; i++) {
-        const lp = labPixels[i];
-        let best = 0;
-        let bestD = Infinity;
-        for (let j = 0; j < cand.length; j++) {
-          const d = labDistSq(lp, cand[j].lab);
-          if (d < bestD) {
-            bestD = d;
-            best = j;
-          }
-        }
-        assign[i] = best;
-        err += bestD;
-      }
-      return { assign, err };
-    }
-
-    // First drop spools that aren't used at all
-    let current = active.slice();
-    let initial = assignSubset(current);
-    const usedMask = new Uint8Array(current.length);
-    for (let i = 0; i < initial.assign.length; i++) usedMask[initial.assign[i]] = 1;
-    current = current.filter((_, idx) => usedMask[idx] === 1);
-    if (current.length === 0) current = active.slice(0, 1);
-
-    // Greedy backward elimination to exact targetK with minimum perceptual error
-    while (current.length > targetK) {
-      let bestDrop = 0;
-      let bestErr = Infinity;
-      for (let drop = 0; drop < current.length; drop++) {
-        const trial = current.filter((_, idx) => idx !== drop);
-        const res = assignSubset(trial);
-        if (res.err < bestErr) {
-          bestErr = res.err;
-          bestDrop = drop;
-        }
-      }
-      current.splice(bestDrop, 1);
-    }
-
-    // Final assignment with optional gentle Floyd-Steinberg dithering
-    const ditherAmt = state.dither / 100;
-    const work = rgbPixels.map((p) => [p[0], p[1], p[2]]);
     const finalIds = new Array(N * N);
 
-    for (let y = 0; y < N; y++) {
-      for (let x = 0; x < N; x++) {
-        const idx = y * N + x;
-        const p = work[idx];
-        const lp = rgbToLab(
-          Math.max(0, Math.min(255, p[0])),
-          Math.max(0, Math.min(255, p[1])),
-          Math.max(0, Math.min(255, p[2]))
-        );
-        let best = 0;
-        let bestD = Infinity;
-        for (let j = 0; j < current.length; j++) {
-          const d = labDistSq(lp, current[j].lab);
-          if (d < bestD) {
-            bestD = d;
-            best = j;
+    // Use Image-First K-Means + 1-to-1 Spool Mapping whenever:
+    // - user wants 2-4 minimalist colors, OR
+    // - user explicitly narrowed enabled spools down to targetK, OR
+    // - Logo / Sharp Edges mode with 0 dithering
+    if (state.dither === 0 && (targetK <= 4 || active.length === targetK)) {
+      const { assign, centroids, counts } = clusterImageLab(labPixels, targetK);
+      const nonEmpty = [];
+      for (let c = 0; c < targetK; c++) {
+        if (counts[c] > 0) nonEmpty.push({ c, lab: centroids[c], count: counts[c] });
+      }
+      const K = nonEmpty.length;
+      const clusterToSpool = new Array(targetK).fill(active[0]);
+
+      if (active.length === K && K <= 5) {
+        // Exact optimal 1-to-1 permutation matching between K image clusters and K chosen spools
+        let bestPerm = null;
+        let bestCost = Infinity;
+        const used = new Uint8Array(K);
+        const curPerm = new Array(K);
+
+        function search(depth, accCost) {
+          if (accCost >= bestCost) return;
+          if (depth === K) {
+            bestCost = accCost;
+            bestPerm = curPerm.slice();
+            return;
+          }
+          const cl = nonEmpty[depth];
+          for (let j = 0; j < K; j++) {
+            if (used[j]) continue;
+            used[j] = 1;
+            curPerm[depth] = active[j];
+            search(depth + 1, accCost + (cl.count + 20) * weightedClusterSpoolDist(cl.lab, active[j].lab));
+            used[j] = 0;
           }
         }
-        const chosen = current[best];
-        finalIds[idx] = chosen.spool.id;
-
-        if (ditherAmt > 0) {
-          const er = (p[0] - chosen.rgb[0]) * ditherAmt;
-          const eg = (p[1] - chosen.rgb[1]) * ditherAmt;
-          const eb = (p[2] - chosen.rgb[2]) * ditherAmt;
-          const spread = (nx, ny, w) => {
-            if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
-              const ni = ny * N + nx;
-              work[ni][0] += er * w;
-              work[ni][1] += eg * w;
-              work[ni][2] += eb * w;
+        search(0, 0);
+        if (bestPerm) {
+          for (let i = 0; i < K; i++) clusterToSpool[nonEmpty[i].c] = bestPerm[i];
+        }
+      } else {
+        // Assign largest clusters first to closest unused enabled spool
+        nonEmpty.sort((a, b) => b.count - a.count);
+        const taken = new Set();
+        nonEmpty.forEach((cl) => {
+          let bestS = active[0];
+          let bestD = Infinity;
+          active.forEach((sp) => {
+            if (taken.has(sp.spool.id)) return;
+            const d = weightedClusterSpoolDist(cl.lab, sp.lab);
+            if (d < bestD) {
+              bestD = d;
+              bestS = sp;
             }
-          };
-          spread(x + 1, y, 7 / 16);
-          spread(x - 1, y + 1, 3 / 16);
-          spread(x, y + 1, 5 / 16);
-          spread(x + 1, y + 1, 1 / 16);
+          });
+          taken.add(bestS.spool.id);
+          clusterToSpool[cl.c] = bestS;
+        });
+      }
+
+      for (let i = 0; i < N * N; i++) {
+        finalIds[i] = clusterToSpool[assign[i]].spool.id;
+      }
+    } else {
+      // Multi-color / Photo + Dithering mode: subset elimination in Lab space
+      function assignSubset(cand) {
+        const assign = new Int32Array(labPixels.length);
+        let err = 0;
+        for (let i = 0; i < labPixels.length; i++) {
+          const lp = labPixels[i];
+          let best = 0;
+          let bestD = Infinity;
+          for (let j = 0; j < cand.length; j++) {
+            const d = labDistSq(lp, cand[j].lab);
+            if (d < bestD) {
+              bestD = d;
+              best = j;
+            }
+          }
+          assign[i] = best;
+          err += bestD;
+        }
+        return { assign, err };
+      }
+
+      let current = active.slice();
+      const initial = assignSubset(current);
+      const usedMask = new Uint8Array(current.length);
+      for (let i = 0; i < initial.assign.length; i++) usedMask[initial.assign[i]] = 1;
+      current = current.filter((_, idx) => usedMask[idx] === 1);
+      if (current.length === 0) current = active.slice(0, 1);
+
+      while (current.length > targetK) {
+        let bestDrop = 0;
+        let bestErr = Infinity;
+        for (let drop = 0; drop < current.length; drop++) {
+          const trial = current.filter((_, idx) => idx !== drop);
+          const res = assignSubset(trial);
+          if (res.err < bestErr) {
+            bestErr = res.err;
+            bestDrop = drop;
+          }
+        }
+        current.splice(bestDrop, 1);
+      }
+
+      const ditherAmt = state.dither / 100;
+      const work = rgbPixels.map((p) => [p[0], p[1], p[2]]);
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const idx = y * N + x;
+          const p = work[idx];
+          const lp = rgbToLab(
+            Math.max(0, Math.min(255, p[0])),
+            Math.max(0, Math.min(255, p[1])),
+            Math.max(0, Math.min(255, p[2]))
+          );
+          let best = 0;
+          let bestD = Infinity;
+          for (let j = 0; j < current.length; j++) {
+            const d = labDistSq(lp, current[j].lab);
+            if (d < bestD) {
+              bestD = d;
+              best = j;
+            }
+          }
+          const chosen = current[best];
+          finalIds[idx] = chosen.spool.id;
+
+          if (ditherAmt > 0) {
+            const er = (p[0] - chosen.rgb[0]) * ditherAmt;
+            const eg = (p[1] - chosen.rgb[1]) * ditherAmt;
+            const eb = (p[2] - chosen.rgb[2]) * ditherAmt;
+            const spread = (nx, ny, w) => {
+              if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
+                const ni = ny * N + nx;
+                work[ni][0] += er * w;
+                work[ni][1] += eg * w;
+                work[ni][2] += eb * w;
+              }
+            };
+            spread(x + 1, y, 7 / 16);
+            spread(x - 1, y + 1, 3 / 16);
+            spread(x, y + 1, 5 / 16);
+            spread(x + 1, y + 1, 1 / 16);
+          }
         }
       }
     }

@@ -192,7 +192,7 @@
       const sy = ((img.naturalHeight || img.height) - side) * 0.5;
       const k = state.contrast;
 
-      if (state.samplingMode === "logo") {
+      if (state.samplingMode === "logo" && state.maxColors > 4) {
         // Crisp 4x4 supersampled modal-color sampling:
         // Never averages black background + neon foreground into muddy brown!
         const sub = 4;
@@ -294,6 +294,15 @@
        disappear into the background color!
      - For 5+ colors / dithering: perceptual Lab subset pruning + dithering.
      ------------------------------------------------------------------------ */
+  function clusterDistSq(a, b) {
+    // Luminance-weighted Lab distance so bright gradients (e.g. yellow/gold bottom
+    // of a pink/purple logo) never collapse into a dark background cluster.
+    const dl = a[0] - b[0];
+    const da = a[1] - b[1];
+    const db = a[2] - b[2];
+    return 4.0 * dl * dl + da * da + db * db;
+  }
+
   function clusterImageLab(labPixels, k) {
     const n = labPixels.length;
     if (k <= 1 || n === 0) return { assign: new Int32Array(n), centroids: [labPixels[0] || [50, 0, 0]], counts: [n] };
@@ -309,7 +318,7 @@
     }
     const centroids = [[...labPixels[firstIdx]]];
     const minDist = new Float64Array(n);
-    for (let i = 0; i < n; i++) minDist[i] = labDistSq(labPixels[i], centroids[0]);
+    for (let i = 0; i < n; i++) minDist[i] = clusterDistSq(labPixels[i], centroids[0]);
 
     for (let c = 1; c < k; c++) {
       let farIdx = 0;
@@ -322,7 +331,7 @@
       }
       centroids.push([...labPixels[farIdx]]);
       for (let i = 0; i < n; i++) {
-        const d = labDistSq(labPixels[i], centroids[c]);
+        const d = clusterDistSq(labPixels[i], centroids[c]);
         if (d < minDist[i]) minDist[i] = d;
       }
     }
@@ -342,7 +351,7 @@
         let best = 0;
         let bestD = Infinity;
         for (let c = 0; c < k; c++) {
-          const d = labDistSq(p, centroids[c]);
+          const d = clusterDistSq(p, centroids[c]);
           if (d < bestD) {
             bestD = d;
             best = c;

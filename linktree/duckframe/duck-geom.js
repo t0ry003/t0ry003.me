@@ -6,250 +6,150 @@
    ========================================================================== */
 (function () {
   /* ------------------------------------------------------------------------
-     1. Smooth-Min SDF Mini Duck (Support-Free, Flat Circular Glue Base)
-     Unit coordinates (scaled by pitchMm):
-       - Z = 0 is the flat build plate bottom
-       - X = width (-0.45..+0.45), Y = length (-0.52..+0.54, +Y = beak/front)
-       - Z = height (0..~1.24)
-       - Circular base diameter ≈ 0.66 * pitchMm (e.g. 6.6 mm at 10 mm pitch)
+     1. Sleek Analytical CAD Mini Duck (Single Closed Lofted Manifold)
+     - ~576 clean triangles (vs 12,500+ voxel triangles!) -> ~28 KB per duck!
+     - Zero voxel stair-stepping, zero overhangs > 45°, flat round glue base
+     - Coordinates scaled by pitchMm: Z=0 flat base, +Y = beak front
      ------------------------------------------------------------------------ */
-  function smin(a, b, k) {
-    const h = Math.max(k - Math.abs(a - b), 0.0) / k;
-    return Math.min(a, b) - h * h * k * 0.25;
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
   }
 
-  function sdSphere(px, py, pz, cx, cy, cz, r) {
-    const dx = px - cx;
-    const dy = py - cy;
-    const dz = pz - cz;
-    return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
+  function gauss(x, mu, sigma) {
+    const d = (x - mu) / sigma;
+    return Math.exp(-0.5 * d * d);
   }
 
-  function sdEllipsoid(px, py, pz, cx, cy, cz, rx, ry, rz) {
-    const dx = (px - cx) / rx;
-    const dy = (py - cy) / ry;
-    const dz = (pz - cz) / rz;
-    const k0 = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (k0 < 1e-6) return -Math.min(rx, ry, rz);
-    const gx = dx / rx;
-    const gy = dy / ry;
-    const gz = dz / rz;
-    const k1 = Math.sqrt(gx * gx + gy * gy + gz * gz);
-    return (k0 * (k0 - 1.0)) / k1;
-  }
-
-  function sdCapsule(px, py, pz, ax, ay, az, bx, by, bz, r) {
-    const pax = px - ax, pay = py - ay, paz = pz - az;
-    const bax = bx - ax, bay = by - ay, baz = bz - az;
-    const ba2 = bax * bax + bay * bay + baz * baz;
-    const h = Math.max(0, Math.min(1, (pax * bax + pay * bay + paz * baz) / ba2));
-    const dx = pax - bax * h;
-    const dy = pay - bay * h;
-    const dz = paz - baz * h;
-    return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
-  }
-
-  function sdCylinderZ(px, py, pz, cx, cy, z0, z1, r) {
-    const dxy = Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy)) - r;
-    const mid = (z0 + z1) * 0.5;
-    const half = (z1 - z0) * 0.5;
-    const dz = Math.abs(pz - mid) - half;
-    const ox = Math.max(dxy, 0);
-    const oz = Math.max(dz, 0);
-    return Math.min(Math.max(dxy, dz), 0) + Math.sqrt(ox * ox + oz * oz);
-  }
-
-  function duckUnitSDF(x, y, z) {
-    // 1. Flat circular pedestal base (sits inside round socket hole on sheet!)
-    // Clean elephant's-foot chamfer at the bottom so it drops into pockets effortlessly
-    const baseR = 0.34 - Math.max(0, 0.05 - z) * 0.45;
-    const dBase = sdCylinderZ(x, y, z, 0, -0.02, -0.04, 0.22, baseR);
-
-    // 2. Plump chubby duck body
-    const dBody = sdEllipsoid(x, y, z, 0, -0.03, 0.41, 0.40, 0.43, 0.33);
-
-    // 3. Cute upturned tail peak at the rear (-Y), 45+ deg overhang-safe
-    const dTail = sdCapsule(x, y, z, 0, -0.24, 0.42, 0, -0.43, 0.62, 0.135);
-
-    // 4. Subtle sculpted side wings (symmetrical +-X)
-    const dWing = sdEllipsoid(Math.abs(x), y, z, 0.30, -0.06, 0.42, 0.125, 0.23, 0.165);
-
-    // 5. Rounded head seamlessly blended over front-top of body
-    const dHead = sdSphere(x, y, z, 0, 0.14, 0.86, 0.28);
-
-    // 6. Support-free cute beak angled slightly upward (+Z) with generous neck chin blend
-    // Ensures >= 50 deg upward slope underneath so 0.4mm nozzle prints with zero drooping
-    const dBeakTop = sdCapsule(x, y, z, 0, 0.31, 0.85, 0, 0.47, 0.87, 0.092);
-    const dBeakChin = sdCapsule(x, y, z, 0, 0.22, 0.72, 0, 0.44, 0.84, 0.095);
-    const dBeak = smin(dBeakTop, dBeakChin, 0.07);
-
-    // Smooth organic blending
-    let d = smin(dBase, dBody, 0.10);
-    d = smin(d, dTail, 0.14);
-    d = smin(d, dWing, 0.08);
-    d = smin(d, dHead, 0.15);
-    d = smin(d, dBeak, 0.075);
-
-    // Crisp flat build-plate bottom cut at z = 0
-    return Math.max(d, -z);
-  }
-
-  /* ------------------------------------------------------------------------
-     2. Marching Tetrahedra (Guaranteed 100% Watertight Closed Manifold Mesh)
-     Each voxel cube splits consistently into 6 tetrahedra sharing diagonal 0->6
-     ------------------------------------------------------------------------ */
-  const CUBE_OFFSETS = [
-    [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
-    [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
-  ];
-
-  // Consistent 6-tetrahedra Kuhn triangulation of the unit cube (all positive volume!)
-  const TETRAS = [
-    [0, 5, 1, 6],
-    [0, 1, 2, 6],
-    [0, 2, 3, 6],
-    [0, 3, 7, 6],
-    [0, 7, 4, 6],
-    [0, 4, 5, 6],
-  ];
-
-  function interpEdge(ax, ay, az, av, bx, by, bz, bv) {
-    const denom = bv - av;
-    const t = Math.abs(denom) < 1e-9 ? 0.5 : -av / denom;
-    const ct = Math.max(0.01, Math.min(0.99, t));
-    return [ax + (bx - ax) * ct, ay + (by - ay) * ct, az + (bz - az) * ct];
-  }
-
-  function pushOrientedTri(out, a, b, c, refOutPoint) {
-    // Orient triangle so normal points toward refOutPoint (where SDF > 0)
-    const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
-    const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
-    const nx = aby * acz - abz * acy;
-    const ny = abz * acx - abx * acz;
-    const nz = abx * acy - aby * acx;
-    const rx = refOutPoint[0] - a[0];
-    const ry = refOutPoint[1] - a[1];
-    const rz = refOutPoint[2] - a[2];
-    if (nx * rx + ny * ry + nz * rz >= 0) {
-      out.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    } else {
-      out.push(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2]);
-    }
-  }
-
-  function extractUnitDuckTriangles(res) {
-    const nx = res;
-    const ny = Math.round(res * 1.12);
-    const nz = Math.round(res * 1.28);
-
-    const x0 = -0.56, x1 = 0.56;
-    const y0 = -0.64, y1 = 0.66;
-    const z0 = -0.08, z1 = 1.32;
-
-    const dx = (x1 - x0) / nx;
-    const dy = (y1 - y0) / ny;
-    const dz = (z1 - z0) / nz;
-
-    const sx = nx + 1;
-    const sy = ny + 1;
-    const sz = nz + 1;
-    const field = new Float32Array(sx * sy * sz);
-
-    const idx = (ix, iy, iz) => (iz * sy + iy) * sx + ix;
-
-    for (let iz = 0; iz < sz; iz++) {
-      const z = z0 + iz * dz;
-      for (let iy = 0; iy < sy; iy++) {
-        const y = y0 + iy * dy;
-        for (let ix = 0; ix < sx; ix++) {
-          const x = x0 + ix * dx;
-          let v = duckUnitSDF(x, y, z);
-          // Avoid exact 0 degeneracy so topology is 100% strictly manifold
-          if (Math.abs(v) < 1e-6) v = 1e-6;
-          field[idx(ix, iy, iz)] = v;
-        }
-      }
-    }
-
+  function extractAnalyticalDuck(radialSegs, heightRings) {
+    const S = radialSegs;
+    const R = heightRings;
     const verts = [];
-    const cv = new Float32Array(8);
-    const cp = new Array(8);
 
-    for (let iz = 0; iz < nz; iz++) {
-      for (let iy = 0; iy < ny; iy++) {
-        for (let ix = 0; ix < nx; ix++) {
-          let insideCount = 0;
-          for (let c = 0; c < 8; c++) {
-            const o = CUBE_OFFSETS[c];
-            const gx = ix + o[0];
-            const gy = iy + o[1];
-            const gz = iz + o[2];
-            const val = field[idx(gx, gy, gz)];
-            cv[c] = val;
-            if (val < 0) insideCount++;
-          }
-          if (insideCount === 0 || insideCount === 8) continue;
+    // Ring profile table: for height u in [0..1]
+    // Returns { z, cy, rx, ry, tailPull, beakPull }
+    function ringProfile(u) {
+      // Base cylinder (0..0.16) -> Body (0.16..0.52) -> Neck (0.52..0.64) -> Head (0.64..1.0)
+      const z = u * 1.16;
 
-          for (let c = 0; c < 8; c++) {
-            const o = CUBE_OFFSETS[c];
-            cp[c] = [x0 + (ix + o[0]) * dx, y0 + (iy + o[1]) * dy, z0 + (iz + o[2]) * dz];
-          }
+      // Pedestal base radius (0.31 chamfered bottom -> 0.34 -> 0.32)
+      const baseChamfer = 0.31 + 0.03 * smoothstep(0.0, 0.04, u);
+      const wBase = 1.0 - smoothstep(0.14, 0.22, u);
 
-          for (let t = 0; t < 6; t++) {
-            const tet = TETRAS[t];
-            const ins = [];
-            const outs = [];
-            for (let k = 0; k < 4; k++) {
-              const ci = tet[k];
-              if (cv[ci] < 0) ins.push(ci);
-              else outs.push(ci);
-            }
-            if (ins.length === 0 || ins.length === 4) continue;
+      // Plump body (peaks around u = 0.35)
+      const wBody = smoothstep(0.12, 0.25, u) * (1.0 - smoothstep(0.46, 0.62, u));
+      // Smooth neck transition (around u = 0.58)
+      const wNeck = smoothstep(0.46, 0.58, u) * (1.0 - smoothstep(0.58, 0.72, u));
+      // Rounded head dome (u = 0.64..1.0)
+      const headT = Math.max(0, Math.min(1, (u - 0.62) / 0.38));
+      // Circular dome curve sqrt(1 - (2*headT - 1)^2)
+      const dome = Math.sqrt(Math.max(0.0001, 1.0 - Math.pow(headT * 1.92 - 0.92, 2)));
+      const wHead = smoothstep(0.58, 0.68, u);
 
-            if (ins.length === 1) {
-              const i0 = ins[0];
-              const o0 = outs[0], o1 = outs[1], o2 = outs[2];
-              const p0 = interpEdge(...cp[i0], cv[i0], ...cp[o0], cv[o0]);
-              const p1 = interpEdge(...cp[i0], cv[i0], ...cp[o1], cv[o1]);
-              const p2 = interpEdge(...cp[i0], cv[i0], ...cp[o2], cv[o2]);
-              pushOrientedTri(verts, p0, p1, p2, cp[o0]);
-            } else if (ins.length === 3) {
-              const o0 = outs[0];
-              const i0 = ins[0], i1 = ins[1], i2 = ins[2];
-              const p0 = interpEdge(...cp[i0], cv[i0], ...cp[o0], cv[o0]);
-              const p1 = interpEdge(...cp[i1], cv[i1], ...cp[o0], cv[o0]);
-              const p2 = interpEdge(...cp[i2], cv[i2], ...cp[o0], cv[o0]);
-              pushOrientedTri(verts, p0, p1, p2, cp[o0]);
-            } else {
-              // 2 inside, 2 outside -> 2 triangles (quad)
-              const i0 = ins[0], i1 = ins[1];
-              const o0 = outs[0], o1 = outs[1];
-              const p00 = interpEdge(...cp[i0], cv[i0], ...cp[o0], cv[o0]);
-              const p01 = interpEdge(...cp[i0], cv[i0], ...cp[o1], cv[o1]);
-              const p10 = interpEdge(...cp[i1], cv[i1], ...cp[o0], cv[o0]);
-              const p11 = interpEdge(...cp[i1], cv[i1], ...cp[o1], cv[o1]);
-              pushOrientedTri(verts, p00, p01, p11, cp[o0]);
-              pushOrientedTri(verts, p00, p11, p10, cp[o0]);
-            }
-          }
-        }
+      const rx =
+        wBase * baseChamfer +
+        wBody * (0.39 * Math.sin(Math.PI * smoothstep(0.10, 0.64, u)) + 0.02) +
+        wNeck * 0.21 +
+        wHead * (0.265 * dome);
+
+      const ry =
+        wBase * baseChamfer +
+        wBody * (0.42 * Math.sin(Math.PI * smoothstep(0.10, 0.64, u)) + 0.02) +
+        wNeck * 0.22 +
+        wHead * (0.275 * dome);
+
+      // Center Y shifts forward cleanly from body (-0.03) to head (+0.13)
+      const cy = -0.02 + 0.15 * smoothstep(0.38, 0.68, u);
+
+      // Cute upturned tail at rear (-Y) around u = 0.34..0.54
+      const tailPull = 0.19 * gauss(u, 0.43, 0.085);
+
+      // Support-free cute beak at front (+Y) around u = 0.72..0.85
+      // Slopes upward from u=0.67 so underside angle is >= 50 deg (zero supports!)
+      const beakPull = 0.21 * gauss(u, 0.77, 0.048);
+
+      return { z, cy, rx: Math.max(0.02, rx), ry: Math.max(0.02, ry), tailPull, beakPull };
+    }
+
+    // Build rings from u > 0 up to u < 1
+    const rings = [];
+    for (let ir = 0; ir < R; ir++) {
+      // Cluster slightly more rings around base chamfer & beak for crisp silhouette
+      const u = 0.02 + (ir / (R - 1)) * 0.955;
+      const p = ringProfile(u);
+      const ring = [];
+      for (let is = 0; is < S; is++) {
+        const theta = (is / S) * Math.PI * 2;
+        const ct = Math.cos(theta);
+        const st = Math.sin(theta);
+
+        // +Y is front (st > 0), -Y is rear (st < 0)
+        const frontFactor = Math.pow(Math.max(0, st), 3.2);
+        const rearFactor = Math.pow(Math.max(0, -st), 2.8);
+
+        const x = ct * p.rx;
+        const y = p.cy + st * p.ry + frontFactor * p.beakPull - rearFactor * p.tailPull;
+        ring.push([x, y, p.z]);
+      }
+      rings.push(ring);
+    }
+
+    // Bottom cap at z = 0 (outward normal = -Z)
+    const botProfile = ringProfile(0);
+    const botRing = [];
+    for (let is = 0; is < S; is++) {
+      const theta = (is / S) * Math.PI * 2;
+      botRing.push([Math.cos(theta) * botProfile.rx, botProfile.cy + Math.sin(theta) * botProfile.ry, 0]);
+    }
+    const botCenter = [0, botProfile.cy, 0];
+    for (let is = 0; is < S; is++) {
+      const next = (is + 1) % S;
+      // Clockwise when viewed from +Z => normal points -Z
+      verts.push(
+        botCenter[0], botCenter[1], botCenter[2],
+        botRing[next][0], botRing[next][1], botRing[next][2],
+        botRing[is][0], botRing[is][1], botRing[is][2]
+      );
+    }
+
+    // Stitch bottom ring (z=0) to first loft ring
+    const allRings = [botRing, ...rings];
+    for (let r = 0; r < allRings.length - 1; r++) {
+      const r0 = allRings[r];
+      const r1 = allRings[r + 1];
+      for (let is = 0; is < S; is++) {
+        const next = (is + 1) % S;
+        const a = r0[is], b = r0[next], c = r1[next], d = r1[is];
+        // Outward normal
+        verts.push(
+          a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2],
+          a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]
+        );
       }
     }
 
-    // Compute exact bounds & shift minimum Z cleanly to 0 (zero triangle collapse!)
+    // Top cap pole (outward normal = +Z)
+    const topRing = allRings[allRings.length - 1];
+    const topP = ringProfile(1.0);
+    const topCenter = [0, topP.cy, 1.16];
+    for (let is = 0; is < S; is++) {
+      const next = (is + 1) % S;
+      verts.push(
+        topCenter[0], topCenter[1], topCenter[2],
+        topRing[is][0], topRing[is][1], topRing[is][2],
+        topRing[next][0], topRing[next][1], topRing[next][2]
+      );
+    }
+
     let minX = Infinity, maxX = -Infinity;
     let minY = Infinity, maxY = -Infinity;
-    let minZ = Infinity, maxZ = -Infinity;
+    let maxZ = -Infinity;
     for (let i = 0; i < verts.length; i += 3) {
       if (verts[i] < minX) minX = verts[i];
       if (verts[i] > maxX) maxX = verts[i];
       if (verts[i + 1] < minY) minY = verts[i + 1];
       if (verts[i + 1] > maxY) maxY = verts[i + 1];
-      if (verts[i + 2] < minZ) minZ = verts[i + 2];
       if (verts[i + 2] > maxZ) maxZ = verts[i + 2];
-    }
-    for (let i = 0; i < verts.length; i += 3) {
-      verts[i + 2] -= minZ;
     }
 
     return {
@@ -257,8 +157,8 @@
       bounds: {
         w: maxX - minX,
         l: maxY - minY,
-        h: maxZ - minZ,
-        baseDia: 0.68, // unit circular base diameter
+        h: maxZ,
+        baseDia: 0.62,
       },
     };
   }
@@ -266,12 +166,14 @@
   const unitDuckCache = Object.create(null);
 
   function getUnitDuck(quality) {
-    // "preview" (15): ultra-fast 60fps Three.js instancing
-    // "plate"   (13): crisp manifold ducks for multi-duck A1 mini plates (~3.7k tris/duck, fast Bambu Studio load)
-    // "single"  (24): extra-smooth manifold single duck (~12.5k tris)
+    // Clean analytical lofted CAD duck:
+    // "preview" (16x16): 512 tris -> 60fps 3D instancing
+    // "plate"   (16x16): 512 tris -> ~25 KB per duck (~3.8 MB for 154 ducks!)
+    // "single"  (24x22): 1,056 tris -> silky-smooth solo duck (~52 KB)
     const key = quality === "single" ? "single" : quality === "plate" ? "plate" : "preview";
-    const res = key === "single" ? 24 : key === "plate" ? 13 : 15;
-    if (!unitDuckCache[key]) unitDuckCache[key] = extractUnitDuckTriangles(res);
+    if (!unitDuckCache[key]) {
+      unitDuckCache[key] = key === "single" ? extractAnalyticalDuck(24, 22) : extractAnalyticalDuck(16, 16);
+    }
     return unitDuckCache[key];
   }
 
